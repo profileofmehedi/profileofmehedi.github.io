@@ -21,6 +21,41 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qLang = params.get("lang");
+          if (qLang === "en" || qLang === "bn") localStorage.setItem("lang", qLang);
+          var saved = localStorage.getItem("lang");
+          var geoLang = null;
+          try {
+            var cached = JSON.parse(localStorage.getItem("nx_geo_cache") || "null");
+            if (cached && Date.now() - cached.ts < 86400000 && (cached.lang === "en" || cached.lang === "bn")) {
+              geoLang = cached.lang;
+            }
+          } catch (e) {}
+          var lang = saved === "en" || saved === "bn" ? saved : geoLang;
+          if (!lang) {
+            var tz = "";
+            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+            var navLangs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+            var hasBn = false;
+            for (var i = 0; i < navLangs.length; i++) {
+              if (String(navLangs[i]).toLowerCase().indexOf("bn") === 0) { hasBn = true; break; }
+            }
+            lang = tz === "Asia/Dhaka" || hasBn ? "bn" : "en";
+          }
+          document.documentElement.setAttribute("data-lang", lang);
+          document.documentElement.setAttribute("lang", lang);
+          window.__NX_LANG__ = lang;
+          if (lang === "en") {
+            document.documentElement.classList.add("i18n-pending");
+            setTimeout(function () { document.documentElement.classList.remove("i18n-pending"); }, 500);
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Icons & PWA -->
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -216,7 +251,7 @@
       }
     </script>
   </head>
-  <body data-feedback>
+  <body data-feedback data-page="home">
     <!-- Scroll Progress Bar -->
     <div id="scrollProgress" class="scroll-progress"></div>
 
@@ -225,31 +260,35 @@
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
 
-    <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+    <a class="skip-link" href="#main" data-i18n="common.skip">মূল কনটেন্টে যান</a>
 
     <!-- NAVBAR -->
-    <nav class="navbar" aria-label="প্রধান মেনু">
+    <nav class="navbar" aria-label="প্রধান মেনু" data-i18n-aria="common.nav.aria">
       <div class="nav-container">
-        <a href="./" class="logo" aria-label="Next Xen IT - হোম">
+        <a href="./" class="logo" aria-label="Next Xen IT - হোম" data-i18n-aria="common.nav.logoAria">
           <img src="images/brand/logo.webp" alt="" class="brand-logo" width="51" height="34" />
           <span class="text-gradient">Next Xen IT</span>
         </a>
 
-        <button class="menu-btn" type="button" aria-label="মেনু" aria-expanded="false" aria-controls="navLinks">
+        <button class="menu-btn" type="button" aria-label="মেনু" data-i18n-aria="common.nav.menuOpen" aria-expanded="false" aria-controls="navLinks">
           <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
 
         <ul class="nav-links" id="navLinks">
-          <li><a href="#home" class="nav-link">হোম</a></li>
-          <li><a href="#playground" class="nav-link">SaaS প্ল্যাটফর্ম</a></li>
-          <li><a href="#services" class="nav-link">সেবা</a></li>
-          <li><a href="#calculator" class="nav-link">ক্যালকুলেটর</a></li>
-          <li><a href="#about" class="nav-link">আমাদের সম্পর্কে</a></li>
-          <li><a href="#affiliate" class="nav-link">অ্যাফিলিয়েট</a></li>
-          <li><a href="#faq" class="nav-link">প্রশ্নাবলী</a></li>
-          <li><a href="#contact" class="btn btn-primary nav-cta">যোগাযোগ</a></li>
-          <li>
-            <button class="theme-toggle" type="button" aria-label="থিম পরিবর্তন করুন">
+          <li><a href="#home" class="nav-link" data-i18n="common.nav.home">হোম</a></li>
+          <li><a href="#playground" class="nav-link" data-i18n="common.nav.saas">SaaS প্ল্যাটফর্ম</a></li>
+          <li><a href="#services" class="nav-link" data-i18n="common.nav.services">সেবা</a></li>
+          <li><a href="#calculator" class="nav-link" data-i18n="common.nav.calculator">ক্যালকুলেটর</a></li>
+          <li><a href="#about" class="nav-link" data-i18n="common.nav.about">আমাদের সম্পর্কে</a></li>
+          <li><a href="#affiliate" class="nav-link" data-i18n="common.nav.affiliate">অ্যাফিলিয়েট</a></li>
+          <li><a href="#faq" class="nav-link" data-i18n="common.nav.faq">প্রশ্নাবলী</a></li>
+          <li><a href="#contact" class="btn btn-primary nav-cta" data-i18n="common.nav.contact">যোগাযোগ</a></li>
+          <li class="nav-controls">
+            <button class="lang-toggle" type="button" aria-label="ভাষা পরিবর্তন করুন (বাংলা / English)" data-i18n-aria="common.nav.langAria">
+              <span class="lang-opt active" data-lang-opt="bn">বাং</span>
+              <span class="lang-opt" data-lang-opt="en">EN</span>
+            </button>
+            <button class="theme-toggle" type="button" aria-label="থিম পরিবর্তন করুন" data-i18n-aria="common.nav.themeAria">
               <i class="fas fa-moon" aria-hidden="true"></i>
             </button>
           </li>
@@ -267,32 +306,32 @@
           <div class="hero-content">
             <a href="#playground" class="hero-announcement-pill reveal">
               <span class="live-pulse-dot"></span>
-              <span><strong>NextXen IT 2.0</strong> • এন্টারপ্রাইজ SaaS ও AI অটোমেশন</span>
+              <span data-i18n-html="home.hero.pill"><strong>NextXen IT 2.0</strong> • এন্টারপ্রাইজ SaaS ও AI অটোমেশন</span>
               <i class="fas fa-arrow-right" style="font-size: 0.72rem; opacity: 0.85;"></i>
             </a>
-            <span class="section-subtitle reveal">উদ্ভাবনী SaaS ও সফটওয়্যার সমাধান</span>
+            <span class="section-subtitle reveal" data-i18n="home.hero.subtitle">উদ্ভাবনী SaaS ও সফটওয়্যার সমাধান</span>
             <h1 class="reveal" style="transition-delay: 0.1s">
-              আপনার ব্যবসা এখন <br /><span class="text-gradient"
+              <span data-i18n="home.hero.title1">আপনার ব্যবসা এখন</span> <br /><span class="text-gradient" data-i18n="home.hero.title2"
                 >আধুনিক ও স্মার্ট</span
               >
             </h1>
-            <p class="reveal" style="transition-delay: 0.2s">
+            <p class="reveal" style="transition-delay: 0.2s" data-i18n="home.hero.desc">
               Next Xen IT নিয়ে এসেছে এন্টারপ্রাইজ গ্রেড কাস্টম সফটওয়্যার
               সল্যুশন। আমরা আপনার ব্যবসাকে প্রযুক্তির মাধ্যমে পরবর্তী ধাপে নিয়ে
               যেতে সাহায্য করি।
             </p>
             <div class="hero-actions reveal" style="transition-delay: 0.3s">
               <a href="#contact" class="btn btn-primary">
-                ফ্রি পরামর্শ নিন <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                <span data-i18n="home.hero.cta1">ফ্রি পরামর্শ নিন</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
               </a>
-              <a href="#services" class="btn btn-outline">
+              <a href="#services" class="btn btn-outline" data-i18n="home.hero.cta2">
                 সেবা দেখুন
               </a>
             </div>
             <div class="hero-trust reveal" style="transition-delay: 0.4s">
-              <span><i class="fas fa-check-circle" aria-hidden="true"></i> ফ্রি ডেমো</span>
-              <span><i class="fas fa-check-circle" aria-hidden="true"></i> ২৪/৭ সাপোর্ট</span>
-              <span><i class="fas fa-check-circle" aria-hidden="true"></i> কাস্টমাইজযোগ্য সমাধান</span>
+              <span><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="home.hero.trust1">ফ্রি ডেমো</span></span>
+              <span><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="home.hero.trust2">২৪/৭ সাপোর্ট</span></span>
+              <span><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="home.hero.trust3">কাস্টমাইজযোগ্য সমাধান</span></span>
             </div>
           </div>
 
@@ -300,7 +339,7 @@
           <div class="hero-visual reveal" style="transition-delay: 0.2s" aria-hidden="true">
             <div class="float-badge badge-1">
               <div class="badge-icon"><i class="fas fa-bolt"></i></div>
-              <span>সুপারফাস্ট</span>
+              <span data-i18n="home.hero.badge1">সুপারফাস্ট</span>
             </div>
 
             <div class="mockup-container">
@@ -353,7 +392,7 @@
 
             <div class="float-badge badge-2">
               <div class="badge-icon"><i class="fas fa-shield-alt"></i></div>
-              <span>সুরক্ষিত</span>
+              <span data-i18n="home.hero.badge2">সুরক্ষিত</span>
             </div>
           </div>
         </div>
@@ -421,9 +460,9 @@
     <section class="saas-playground-section" id="playground">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-subtitle">লাইভ প্ল্যাটফর্ম এক্সপ্লোরার</span>
-          <h2 class="section-title">আমাদের ফ্ল্যাগশিপ SaaS সমাধানসমূহ</h2>
-          <p class="section-desc">
+          <span class="section-subtitle" data-i18n="home.pg.subtitle">লাইভ প্ল্যাটফর্ম এক্সপ্লোরার</span>
+          <h2 class="section-title" data-i18n="home.pg.title">আমাদের ফ্ল্যাগশিপ SaaS সমাধানসমূহ</h2>
+          <p class="section-desc" data-i18n="home.pg.desc">
             যেকোনো প্রোডাক্টের ট্যাবে ক্লিক করে ফিচার, লাইভ মেট্রিক্স ও ইন্টারঅ্যাক্টিভ প্রিভিউ এক্সপ্লোর করুন।
           </p>
         </div>
@@ -431,19 +470,19 @@
         <!-- Playground Tabs -->
         <div class="playground-tab-nav reveal">
           <button type="button" class="playground-tab-btn active" data-product="edusync">
-            <i class="fas fa-graduation-cap"></i> <span>EduSync (স্কুল ERP)</span>
+            <i class="fas fa-graduation-cap"></i> <span data-i18n="home.pg.tab.edusync">EduSync (স্কুল ERP)</span>
           </button>
           <button type="button" class="playground-tab-btn" data-product="hr">
-            <i class="fas fa-users-gear"></i> <span>HR &amp; পেরোল</span>
+            <i class="fas fa-users-gear"></i> <span data-i18n="home.pg.tab.hr">HR &amp; পেরোল</span>
           </button>
           <button type="button" class="playground-tab-btn" data-product="drhour">
-            <i class="fas fa-user-doctor"></i> <span>Dr Hour (ক্লিনিক)</span>
+            <i class="fas fa-user-doctor"></i> <span data-i18n="home.pg.tab.drhour">Dr Hour (ক্লিনিক)</span>
           </button>
           <button type="button" class="playground-tab-btn" data-product="dinepos">
-            <i class="fas fa-utensils"></i> <span>DinePOS (রেস্টুরেন্ট)</span>
+            <i class="fas fa-utensils"></i> <span data-i18n="home.pg.tab.dinepos">DinePOS (রেস্টুরেন্ট)</span>
           </button>
           <button type="button" class="playground-tab-btn" data-product="rinshiri">
-            <i class="fas fa-hand-holding-dollar"></i> <span>Rinshiri (ক্ষুদ্রঋণ)</span>
+            <i class="fas fa-hand-holding-dollar"></i> <span data-i18n="home.pg.tab.rinshiri">Rinshiri (ক্ষুদ্রঋণ)</span>
           </button>
         </div>
 
@@ -482,10 +521,10 @@
 
               <div class="d-flex align-items-center gap-3 flex-wrap">
                 <a href="https://edusync.nextxenit.com" target="_blank" rel="noopener" class="btn btn-primary" id="pgLiveDemoBtn">
-                  লাইভ ডেমো দেখুন <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                  <span data-i18n="home.pg.liveDemo">লাইভ ডেমো দেখুন</span> <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </a>
                 <button type="button" class="btn btn-outline btn-open-demo-modal" data-product="edusync">
-                  ফ্রি ট্রায়াল নিন <i class="fas fa-rocket" aria-hidden="true"></i>
+                  <span data-i18n="home.pg.freeTrial">ফ্রি ট্রায়াল নিন</span> <i class="fas fa-rocket" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
@@ -509,9 +548,9 @@
     <section class="roi-calculator-section" id="calculator">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-subtitle">স্মার্ট সল্যুশন ফাইন্ডার</span>
-          <h2 class="section-title">আপনার প্রতিষ্ঠানের সম্ভাব্য সাশ্রয় ও সমাধান নির্ধারণ করুন</h2>
-          <p class="section-desc">
+          <span class="section-subtitle" data-i18n="home.roi.subtitle">স্মার্ট সল্যুশন ফাইন্ডার</span>
+          <h2 class="section-title" data-i18n="home.roi.title">আপনার প্রতিষ্ঠানের সম্ভাব্য সাশ্রয় ও সমাধান নির্ধারণ করুন</h2>
+          <p class="section-desc" data-i18n="home.roi.desc">
             মাত্র ৩টি অপশন সিলেক্ট করুন — জেনে নিন আপনার ব্যবসার জন্য উপযুক্ত সফটওয়্যার এবং সম্ভাব্য সময় ও খরচ সাশ্রয়।
           </p>
         </div>
@@ -522,44 +561,44 @@
             <div class="roi-controls">
               <div class="roi-form-group">
                 <label class="roi-label" for="roiIndustry">
-                  <i class="fas fa-building text-primary me-1"></i> ১. আপনার প্রতিষ্ঠানের ধরন বেছে নিন:
+                  <i class="fas fa-building text-primary me-1"></i> <span data-i18n="home.roi.lbl1">১. আপনার প্রতিষ্ঠানের ধরন বেছে নিন:</span>
                 </label>
                 <select id="roiIndustry" class="roi-select">
-                  <option value="school" selected>🏫 স্কুল, কলেজ বা শিক্ষা প্রতিষ্ঠান</option>
-                  <option value="corporate">🏢 করপোরেট অফিস, এজেন্সি বা ফ্যাক্টরি</option>
-                  <option value="clinic">🩺 হাসপাতাল, ডায়াগনস্টিক বা ডক্টরস চেম্বার</option>
-                  <option value="restaurant">🍽️ রেস্টুরেন্ট, ক্যাফে বা রিটেইল শপ</option>
-                  <option value="ngo">🤝 এনজিও, সমবায় সমিতি বা ক্ষুদ্রঋণ সংস্থা</option>
-                  <option value="custom">💻 কাস্টম সফটওয়্যার ও এন্টারপ্রাইজ পোর্টাল</option>
+                  <option value="school" selected data-i18n="home.roi.ind.school">🏫 স্কুল, কলেজ বা শিক্ষা প্রতিষ্ঠান</option>
+                  <option value="corporate" data-i18n="home.roi.ind.corporate">🏢 করপোরেট অফিস, এজেন্সি বা ফ্যাক্টরি</option>
+                  <option value="clinic" data-i18n="home.roi.ind.clinic">🩺 হাসপাতাল, ডায়াগনস্টিক বা ডক্টরস চেম্বার</option>
+                  <option value="restaurant" data-i18n="home.roi.ind.restaurant">🍽️ রেস্টুরেন্ট, ক্যাফে বা রিটেইল শপ</option>
+                  <option value="ngo" data-i18n="home.roi.ind.ngo">🤝 এনজিও, সমবায় সমিতি বা ক্ষুদ্রঋণ সংস্থা</option>
+                  <option value="custom" data-i18n="home.roi.ind.custom">💻 কাস্টম সফটওয়্যার ও এন্টারপ্রাইজ পোর্টাল</option>
                 </select>
               </div>
 
               <div class="roi-form-group">
                 <label class="roi-label" for="roiTeamSize">
-                  <i class="fas fa-users text-primary me-1"></i> ২. কর্মী বা গ্রাহক/শিক্ষার্থী সংখ্যা:
+                  <i class="fas fa-users text-primary me-1"></i> <span data-i18n="home.roi.lbl2">২. কর্মী বা গ্রাহক/শিক্ষার্থী সংখ্যা:</span>
                 </label>
                 <select id="roiTeamSize" class="roi-select">
-                  <option value="small">১ - ৫০ জন (ক্ষুদ্র প্রতিষ্ঠান)</option>
-                  <option value="medium" selected>৫১ - ২০০ জন (মাঝারি প্রতিষ্ঠান)</option>
-                  <option value="large">২০১ - ৫০০ জন (বড় প্রতিষ্ঠান)</option>
-                  <option value="enterprise">৫০০+ জন (এন্টারপ্রাইজ লেভেল)</option>
+                  <option value="small" data-i18n="home.roi.size.small">১ - ৫০ জন (ক্ষুদ্র প্রতিষ্ঠান)</option>
+                  <option value="medium" selected data-i18n="home.roi.size.medium">৫১ - ২০০ জন (মাঝারি প্রতিষ্ঠান)</option>
+                  <option value="large" data-i18n="home.roi.size.large">২০১ - ৫০০ জন (বড় প্রতিষ্ঠান)</option>
+                  <option value="enterprise" data-i18n="home.roi.size.enterprise">৫০০+ জন (এন্টারপ্রাইজ লেভেল)</option>
                 </select>
               </div>
 
               <div class="roi-form-group">
                 <label class="roi-label" for="roiTier">
-                  <i class="fas fa-layer-group text-primary me-1"></i> ৩. প্রয়োজনীয় প্যাকেজ টাইপ:
+                  <i class="fas fa-layer-group text-primary me-1"></i> <span data-i18n="home.roi.lbl3">৩. প্রয়োজনীয় প্যাকেজ টাইপ:</span>
                 </label>
                 <select id="roiTier" class="roi-select">
-                  <option value="standard" selected>⚡ স্ট্যান্ডার্ড ক্লাউড (দ্রুততম ডেপ্লয়মেন্ট)</option>
-                  <option value="pro">🚀 প্রো এন্টারপ্রাইজ (কাস্টমাইজড ফিচারসহ)</option>
+                  <option value="standard" selected data-i18n="home.roi.tier.standard">⚡ স্ট্যান্ডার্ড ক্লাউড (দ্রুততম ডেপ্লয়মেন্ট)</option>
+                  <option value="pro" data-i18n="home.roi.tier.pro">🚀 প্রো এন্টারপ্রাইজ (কাস্টমাইজড ফিচারসহ)</option>
                 </select>
               </div>
             </div>
 
             <!-- Right Result Card -->
             <div class="roi-card-result">
-              <span class="roi-result-badge">প্রস্তাবিত পারফেক্ট সল্যুশন</span>
+              <span class="roi-result-badge" data-i18n="home.roi.badge">প্রস্তাবিত পারফেক্ট সল্যুশন</span>
               <h3 class="roi-result-title" id="roiSolutionTitle">EduSync School ERP</h3>
               <p style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 0;" id="roiSolutionSubtitle">
                 সমন্বিত শিক্ষা প্রতিষ্ঠান ম্যানেজমেন্ট ও অটোমেটেড ফি কালেকশন স্যুট।
@@ -568,24 +607,24 @@
               <div class="roi-result-stat-grid">
                 <div>
                   <div class="roi-stat-val" id="roiTimeSaved">৪০+ ঘণ্টা</div>
-                  <div class="roi-stat-lbl">মাসিক সময় সাশ্রয়</div>
+                  <div class="roi-stat-lbl" data-i18n="home.roi.stat1Lbl">মাসিক সময় সাশ্রয়</div>
                 </div>
                 <div>
-                  <div class="roi-stat-val" id="roiAccuracy">৯৯.৯%</div>
-                  <div class="roi-stat-lbl">হিসাবে নির্ভুলতার হার</div>
+                  <div class="roi-stat-val" id="roiAccuracy" data-i18n="home.roi.stat2Val">৯৯.৯%</div>
+                  <div class="roi-stat-lbl" data-i18n="home.roi.stat2Lbl">হিসাবে নির্ভুলতার হার</div>
                 </div>
                 <div>
                   <div class="roi-stat-val" id="roiSetupTime">২৪ ঘণ্টা</div>
-                  <div class="roi-stat-lbl">অনবোর্ডিং ও লাইভ সময়</div>
+                  <div class="roi-stat-lbl" data-i18n="home.roi.stat3Lbl">অনবোর্ডিং ও লাইভ সময়</div>
                 </div>
                 <div>
-                  <div class="roi-stat-val" id="roiSupport">২৪/৭</div>
-                  <div class="roi-stat-lbl">ডেডিকেটেড টেক সাপোর্ট</div>
+                  <div class="roi-stat-val" id="roiSupport" data-i18n="home.roi.stat4Val">২৪/৭</div>
+                  <div class="roi-stat-lbl" data-i18n="home.roi.stat4Lbl">ডেডিকেটেড টেক সাপোর্ট</div>
                 </div>
               </div>
 
               <button type="button" class="btn btn-primary w-100 btn-open-demo-modal" id="roiBookBtn" style="background: #ffffff; color: #1e3a8a; font-weight: 800; border: none; width: 100%; justify-content: center; padding: 0.9rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
-                <i class="fas fa-paper-plane me-1"></i> এই সল্যুশনের ডেমো বুক করুন
+                <i class="fas fa-paper-plane me-1"></i> <span data-i18n="home.roi.bookBtn">এই সল্যুশনের ডেমো বুক করুন</span>
               </button>
             </div>
           </div>
@@ -601,9 +640,9 @@
     >
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-subtitle">আমাদের সেবাসমূহ</span>
-          <h2 class="section-title">স্মার্ট সমাধান</h2>
-          <p class="section-desc">
+          <span class="section-subtitle" data-i18n="home.services.subtitle">আমাদের সেবাসমূহ</span>
+          <h2 class="section-title" data-i18n="home.services.title">স্মার্ট সমাধান</h2>
+          <p class="section-desc" data-i18n="home.services.desc">
             আপনার ব্যবসার প্রতিটি প্রয়োজনের জন্য আমাদের রয়েছে আধুনিক এবং
             স্কেলেবল প্রযুক্তি।
           </p>
@@ -614,69 +653,69 @@
             <div class="service-icon has-logo">
               <img src="logos/hrpayroll.webp" alt="" width="60" height="60" loading="lazy" decoding="async" />
             </div>
-            <h3>HR &amp; পেরোল</h3>
-            <p>
+            <h3 data-i18n="home.services.hr.title">HR &amp; পেরোল</h3>
+            <p data-i18n="home.services.hr.desc">
               সম্পূর্ণ স্বয়ংক্রিয় এমপ্লয়ি ম্যানেজমেন্ট, এটেন্ডেন্স ট্র্যাকিং
               এবং স্যালারি প্রসেসিং সিস্টেম। রিয়েল-টাইম রিপোর্ট এবং
               অ্যানালিটিক্স।
             </p>
-            <span class="service-link">বিস্তারিত দেখুন <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            <span class="service-link"><span data-i18n="home.services.viewDetails">বিস্তারিত দেখুন</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
           </a>
 
           <a href="dr-hour.html" class="glass-card bento-item service-card reveal" style="transition-delay: 0.1s">
             <div class="service-icon has-logo">
               <img src="logos/drhour.webp" alt="" width="60" height="60" loading="lazy" decoding="async" />
             </div>
-            <h3>Dr Hour</h3>
-            <p>
+            <h3 data-i18n="home.services.drhour.title">Dr Hour</h3>
+            <p data-i18n="home.services.drhour.desc">
               ডাক্তার ও ক্লিনিকের জন্য অনলাইন সিরিয়াল, রিয়েল-টাইম সিরিয়াল
               ডিসপ্লে, ডিজিটাল প্রেসক্রিপশন এবং বিলিং সিস্টেম।
             </p>
-            <span class="service-link">বিস্তারিত দেখুন <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            <span class="service-link"><span data-i18n="home.services.viewDetails">বিস্তারিত দেখুন</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
           </a>
 
           <a href="dinepos.html" class="glass-card bento-item service-card reveal" style="transition-delay: 0.2s">
             <div class="service-icon has-logo">
               <img src="logos/dinepos.webp" alt="" width="60" height="60" loading="lazy" decoding="async" />
             </div>
-            <h3>DinePOS</h3>
-            <p>
+            <h3 data-i18n="home.services.dinepos.title">DinePOS</h3>
+            <p data-i18n="home.services.dinepos.desc">
               স্মার্ট রেস্টুরেন্ট ও ক্যাফে POS — টাচ বিলিং, কিচেন ডিসপ্লে (KDS),
               টেবিল বুকিং ও লাইভ ইনভেন্টরি ট্র্যাকিং।
             </p>
-            <span class="service-link">বিস্তারিত দেখুন <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            <span class="service-link"><span data-i18n="home.services.viewDetails">বিস্তারিত দেখুন</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
           </a>
 
           <a href="edusync.html" class="glass-card bento-item service-card reveal">
             <div class="service-icon has-logo">
               <img src="logos/edusync.webp" alt="" width="60" height="60" loading="lazy" decoding="async" />
             </div>
-            <h3>EduSync</h3>
-            <p>
+            <h3 data-i18n="home.services.edusync.title">EduSync</h3>
+            <p data-i18n="home.services.edusync.desc">
               স্কুল ও কলেজের জন্য স্টুডেন্ট, প্যারেন্ট, টিচার ও অ্যাডমিন
               পোর্টালসহ সমন্বিত শিক্ষা ব্যবস্থাপনা (ERP) সিস্টেম।
             </p>
-            <span class="service-link">বিস্তারিত দেখুন <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            <span class="service-link"><span data-i18n="home.services.viewDetails">বিস্তারিত দেখুন</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
           </a>
 
           <a href="rinshiri.html" class="glass-card bento-item bento-large service-card reveal" style="transition-delay: 0.1s">
             <div class="service-icon has-logo">
               <img src="logos/rinshiri.webp" alt="" width="60" height="60" loading="lazy" decoding="async" />
             </div>
-            <h3>Rinshiri</h3>
-            <p>
+            <h3 data-i18n="home.services.rinshiri.title">Rinshiri</h3>
+            <p data-i18n="home.services.rinshiri.desc">
               ক্ষুদ্রঋণ ও সমবায় সমিতি ম্যানেজমেন্ট — মাঠপর্যায়ের কিস্তি
               কালেকশন, মেম্বার লোন ও ডিজিটাল অ্যাকাউন্টিং।
             </p>
-            <span class="service-link">বিস্তারিত দেখুন <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            <span class="service-link"><span data-i18n="home.services.viewDetails">বিস্তারিত দেখুন</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
           </a>
         </div>
 
         <div class="reveal" style="text-align: center; margin-top: 3rem">
-          <p class="section-desc" style="margin-bottom: 1.5rem">
+          <p class="section-desc" style="margin-bottom: 1.5rem" data-i18n="home.services.customPrompt">
             আপনার প্রয়োজন অনুযায়ী কাস্টম সফটওয়্যার, ওয়েবসাইট বা মোবাইল অ্যাপ দরকার?
           </p>
-          <a href="#contact" class="btn btn-outline">কাস্টম প্রজেক্ট নিয়ে কথা বলুন <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="#contact" class="btn btn-outline"><span data-i18n="home.services.customCta">কাস্টম প্রজেক্ট নিয়ে কথা বলুন</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
     </section>
@@ -685,9 +724,9 @@
     <section class="process-section" id="process">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-subtitle">কাজের ধাপ</span>
-          <h2 class="section-title">আমরা কিভাবে কাজ করি</h2>
-          <p class="section-desc">
+          <span class="section-subtitle" data-i18n="home.process.subtitle">কাজের ধাপ</span>
+          <h2 class="section-title" data-i18n="home.process.title">আমরা কিভাবে কাজ করি</h2>
+          <p class="section-desc" data-i18n="home.process.desc">
             আইডিয়া থেকে লাইভ সফটওয়্যার — প্রতিটি ধাপে আপনি থাকবেন আমাদের সাথে।
           </p>
         </div>
@@ -695,23 +734,23 @@
         <div class="process-grid">
           <div class="process-step reveal">
             <div class="process-icon"><i class="fas fa-comments" aria-hidden="true"></i></div>
-            <h3>আলোচনা ও বিশ্লেষণ</h3>
-            <p>আপনার ব্যবসার প্রয়োজন, লক্ষ্য এবং সমস্যাগুলো বিস্তারিত বুঝে নেওয়া।</p>
+            <h3 data-i18n="home.process.s1.title">আলোচনা ও বিশ্লেষণ</h3>
+            <p data-i18n="home.process.s1.desc">আপনার ব্যবসার প্রয়োজন, লক্ষ্য এবং সমস্যাগুলো বিস্তারিত বুঝে নেওয়া।</p>
           </div>
           <div class="process-step reveal" style="transition-delay: 0.1s">
             <div class="process-icon"><i class="fas fa-pencil-ruler" aria-hidden="true"></i></div>
-            <h3>ডিজাইন ও পরিকল্পনা</h3>
-            <p>সঠিক আর্কিটেকচার, ইউজার-ফ্রেন্ডলি ডিজাইন এবং কাজের সময়সূচি নির্ধারণ।</p>
+            <h3 data-i18n="home.process.s2.title">ডিজাইন ও পরিকল্পনা</h3>
+            <p data-i18n="home.process.s2.desc">সঠিক আর্কিটেকচার, ইউজার-ফ্রেন্ডলি ডিজাইন এবং কাজের সময়সূচি নির্ধারণ।</p>
           </div>
           <div class="process-step reveal" style="transition-delay: 0.2s">
             <div class="process-icon"><i class="fas fa-code" aria-hidden="true"></i></div>
-            <h3>ডেভেলপমেন্ট ও টেস্টিং</h3>
-            <p>আধুনিক প্রযুক্তিতে ডেভেলপমেন্ট এবং প্রতিটি ফিচারের নিখুঁত টেস্টিং।</p>
+            <h3 data-i18n="home.process.s3.title">ডেভেলপমেন্ট ও টেস্টিং</h3>
+            <p data-i18n="home.process.s3.desc">আধুনিক প্রযুক্তিতে ডেভেলপমেন্ট এবং প্রতিটি ফিচারের নিখুঁত টেস্টিং।</p>
           </div>
           <div class="process-step reveal" style="transition-delay: 0.3s">
             <div class="process-icon"><i class="fas fa-rocket" aria-hidden="true"></i></div>
-            <h3>লঞ্চ ও সাপোর্ট</h3>
-            <p>সফটওয়্যার লাইভ করা, ট্রেনিং প্রদান এবং নিরবচ্ছিন্ন সাপোর্ট।</p>
+            <h3 data-i18n="home.process.s4.title">লঞ্চ ও সাপোর্ট</h3>
+            <p data-i18n="home.process.s4.desc">সফটওয়্যার লাইভ করা, ট্রেনিং প্রদান এবং নিরবচ্ছিন্ন সাপোর্ট।</p>
           </div>
         </div>
       </div>
@@ -722,9 +761,9 @@
       <div class="container">
         <div class="contact-wrapper">
           <div class="reveal">
-            <span class="section-subtitle">কেন আমরা সেরা</span>
+            <span class="section-subtitle" data-i18n="home.about.subtitle">কেন আমরা সেরা</span>
             <h2 class="section-title">
-              প্রযুক্তি যখন <br /><span class="text-gradient"
+              <span data-i18n="home.about.title1">প্রযুক্তি যখন</span> <br /><span class="text-gradient" data-i18n="home.about.title2"
                 >নির্ভরযোগ্য সঙ্গী</span
               >
             </h2>
@@ -734,6 +773,7 @@
                 margin-bottom: 2.5rem;
                 font-size: 1.15rem;
               "
+              data-i18n="home.about.desc"
             >
               আমরা শুধু সফটওয়্যার তৈরি করি না, আমরা আপনার ব্যবসার জটিল
               সমস্যাগুলোর সহজ সমাধান দিই। আমাদের দক্ষ টিম সর্বদা আপনার সফলতার
@@ -744,8 +784,8 @@
               <li class="icon-list-item">
                 <div class="icon-list-icon"><i class="fas fa-check"></i></div>
                 <div class="icon-list-text">
-                  <h4>২৪/৭ সাপোর্ট</h4>
-                  <p>যেকোনো প্রয়োজনে সর্বদা আমরা পাশে আছি।</p>
+                  <h4 data-i18n="home.about.l1.title">২৪/৭ সাপোর্ট</h4>
+                  <p data-i18n="home.about.l1.desc">যেকোনো প্রয়োজনে সর্বদা আমরা পাশে আছি।</p>
                 </div>
               </li>
               <li class="icon-list-item">
@@ -753,8 +793,8 @@
                   <i class="fas fa-shield-alt"></i>
                 </div>
                 <div class="icon-list-text">
-                  <h4>সর্বোচ্চ নিরাপত্তা</h4>
-                  <p>আপনার ডেটা আমাদের কাছে সম্পূর্ণ সুরক্ষিত।</p>
+                  <h4 data-i18n="home.about.l2.title">সর্বোচ্চ নিরাপত্তা</h4>
+                  <p data-i18n="home.about.l2.desc">আপনার ডেটা আমাদের কাছে সম্পূর্ণ সুরক্ষিত।</p>
                 </div>
               </li>
               <li class="icon-list-item">
@@ -762,8 +802,8 @@
                   <i class="fas fa-tachometer-alt"></i>
                 </div>
                 <div class="icon-list-text">
-                  <h4>দ্রুত পারফরম্যান্স</h4>
-                  <p>অপটিমাইজড কোড এবং সুপারফাস্ট লোডিং।</p>
+                  <h4 data-i18n="home.about.l3.title">দ্রুত পারফরম্যান্স</h4>
+                  <p data-i18n="home.about.l3.desc">অপটিমাইজড কোড এবং সুপারফাস্ট লোডিং।</p>
                 </div>
               </li>
             </ul>
@@ -776,8 +816,8 @@
                 <i class="fas fa-server"></i>
               </div>
               <div>
-                <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-main);">এন্টারপ্রাইজ ক্লাউড স্ট্যান্ডার্ড</h3>
-                <span style="font-size: 0.875rem; color: var(--text-muted);">নিরাপদ আর্কিটেকচার ও ডেটা সুরক্ষার নিশ্চয়তা</span>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-main);" data-i18n="home.about.card.title">এন্টারপ্রাইজ ক্লাউড স্ট্যান্ডার্ড</h3>
+                <span style="font-size: 0.875rem; color: var(--text-muted);" data-i18n="home.about.card.sub">নিরাপদ আর্কিটেকচার ও ডেটা সুরক্ষার নিশ্চয়তা</span>
               </div>
             </div>
             <div style="display: flex; flex-direction: column; gap: 1.35rem;">
@@ -786,8 +826,8 @@
                   <i class="fas fa-database"></i>
                 </div>
                 <div>
-                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);">স্বয়ংক্রিয় দৈনিক ক্লাউড ব্যাকআপ</h4>
-                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">আপনার ব্যবসায়িক ডেটা প্রতিদিন এনক্রিপ্টেড ক্লাউড স্টোরেজে ব্যাকআপ রাখা হয়।</p>
+                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);" data-i18n="home.about.c1.title">স্বয়ংক্রিয় দৈনিক ক্লাউড ব্যাকআপ</h4>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;" data-i18n="home.about.c1.desc">আপনার ব্যবসায়িক ডেটা প্রতিদিন এনক্রিপ্টেড ক্লাউড স্টোরেজে ব্যাকআপ রাখা হয়।</p>
                 </div>
               </div>
               <div style="display: flex; gap: 1rem; align-items: flex-start;">
@@ -795,8 +835,8 @@
                   <i class="fas fa-shield-halved"></i>
                 </div>
                 <div>
-                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);">এন্ড-টু-এন্ড ডেটা এনক্রিপশন</h4>
-                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">SSL/TLS সিকিউর প্রোটোকল ও রোল-বেসড এক্সেস পারমিশন দ্বারা প্রতিটি লেনদেন সুরক্ষিত।</p>
+                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);" data-i18n="home.about.c2.title">এন্ড-টু-এন্ড ডেটা এনক্রিপশন</h4>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;" data-i18n="home.about.c2.desc">SSL/TLS সিকিউর প্রোটোকল ও রোল-বেসড এক্সেস পারমিশন দ্বারা প্রতিটি লেনদেন সুরক্ষিত।</p>
                 </div>
               </div>
               <div style="display: flex; gap: 1rem; align-items: flex-start;">
@@ -804,8 +844,8 @@
                   <i class="fas fa-bolt"></i>
                 </div>
                 <div>
-                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);">হাই-স্পিড লোডিং ও রিয়েলটাইম সিঙ্ক</h4>
-                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">আধুনিক ক্লাউড ও মোবাইল আর্কিটেকচার যা পিক সময়েও সর্বোচ্চ স্পিডে কাজ করে।</p>
+                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);" data-i18n="home.about.c3.title">হাই-স্পিড লোডিং ও রিয়েলটাইম সিঙ্ক</h4>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;" data-i18n="home.about.c3.desc">আধুনিক ক্লাউড ও মোবাইল আর্কিটেকচার যা পিক সময়েও সর্বোচ্চ স্পিডে কাজ করে।</p>
                 </div>
               </div>
               <div style="display: flex; gap: 1rem; align-items: flex-start;">
@@ -813,8 +853,8 @@
                   <i class="fas fa-headset"></i>
                 </div>
                 <div>
-                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);">অনবোর্ডিং ও ডেডিকেটেড ট্রেনিং</h4>
-                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">সফটওয়্যার সেটআপ থেকে শুরু করে আপনার কর্মীদের পরিচালনা শেখাতে সার্বক্ষণিক সহায়তা।</p>
+                  <h4 style="margin: 0 0 4px; font-size: 1rem; color: var(--text-main);" data-i18n="home.about.c4.title">অনবোর্ডিং ও ডেডিকেটেড ট্রেনিং</h4>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;" data-i18n="home.about.c4.desc">সফটওয়্যার সেটআপ থেকে শুরু করে আপনার কর্মীদের পরিচালনা শেখাতে সার্বক্ষণিক সহায়তা।</p>
                 </div>
               </div>
             </div>
@@ -830,9 +870,9 @@
     >
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-subtitle">অ্যাফিলিয়েট প্রোগ্রাম</span>
-          <h2 class="section-title">আমাদের সাথে আয় করুন</h2>
-          <p class="section-desc">
+          <span class="section-subtitle" data-i18n="home.aff.subtitle">অ্যাফিলিয়েট প্রোগ্রাম</span>
+          <h2 class="section-title" data-i18n="home.aff.title">আমাদের সাথে আয় করুন</h2>
+          <p class="section-desc" data-i18n="home.aff.desc">
             আমাদের প্রোডাক্ট মার্কেটিং করুন এবং প্রতিটি সফল রেফারেলের জন্য ২০%
             কমিশন বুঝে নিন।
           </p>
@@ -841,15 +881,15 @@
         <div class="contact-wrapper reveal">
           <div>
             <div class="glass-card" style="margin-bottom: 2rem">
-              <h3 style="margin-bottom: 1rem">কেন আমাদের অ্যাফিলিয়েট হবেন?</h3>
+              <h3 style="margin-bottom: 1rem" data-i18n="home.aff.whyTitle">কেন আমাদের অ্যাফিলিয়েট হবেন?</h3>
               <ul class="icon-list">
                 <li class="icon-list-item">
                   <div class="icon-list-icon">
                     <i class="fas fa-percentage"></i>
                   </div>
                   <div class="icon-list-text">
-                    <h4>২০% ফিক্সড কমিশন</h4>
-                    <p>
+                    <h4 data-i18n="home.aff.l1.title">২০% ফিক্সড কমিশন</h4>
+                    <p data-i18n="home.aff.l1.desc">
                       প্রতিটি সফল বিক্রয়ের মোট মূল্যের ২০% সরাসরি আপনার ওয়ালেটে।
                     </p>
                   </div>
@@ -859,8 +899,8 @@
                     <i class="fas fa-wallet"></i>
                   </div>
                   <div class="icon-list-text">
-                    <h4>সহজ পেমেন্ট</h4>
-                    <p>
+                    <h4 data-i18n="home.aff.l2.title">সহজ পেমেন্ট</h4>
+                    <p data-i18n="home.aff.l2.desc">
                       বিকাশ, নগদ বা ব্যাংক ট্রান্সফারের মাধ্যমে দ্রুত পেমেন্ট
                       গ্রহণ করুন।
                     </p>
@@ -871,8 +911,8 @@
                     <i class="fas fa-chart-line"></i>
                   </div>
                   <div class="icon-list-text">
-                    <h4>রিয়েল-টাইম ট্র্যাকিং</h4>
-                    <p>
+                    <h4 data-i18n="home.aff.l3.title">রিয়েল-টাইম ট্র্যাকিং</h4>
+                    <p data-i18n="home.aff.l3.desc">
                       আপনার রেফারেল এবং আয়ের হিসাব রাখুন আমাদের ড্যাশবোর্ড থেকে।
                     </p>
                   </div>
@@ -882,18 +922,18 @@
           </div>
 
           <form class="contact-form glass-card" id="affiliateForm">
-            <h3 style="margin-bottom: 1.5rem">রেজিস্ট্রেশন করুন</h3>
+            <h3 style="margin-bottom: 1.5rem" data-i18n="home.aff.formTitle">রেজিস্ট্রেশন করুন</h3>
             <div class="form-grid">
-              <label for="affName" class="sr-only">আপনার পূর্ণ নাম</label>
-              <input type="text" id="affName" name="name" placeholder="আপনার পূর্ণ নাম" autocomplete="name" required />
-              <label for="affEmail" class="sr-only">আপনার ইমেল</label>
-              <input type="email" id="affEmail" name="email" placeholder="আপনার ইমেল" autocomplete="email" required />
-              <label for="affPhone" class="sr-only">ফোন নম্বর (বিকাশ/নগদ)</label>
-              <input type="tel" id="affPhone" name="phone" placeholder="ফোন নম্বর (বিকাশ/নগদ)" autocomplete="tel" inputmode="tel" required />
-              <label for="affExp" class="sr-only">মার্কেটিং অভিজ্ঞতা</label>
-              <textarea id="affExp" name="details" rows="3" placeholder="আপনার মার্কেটিং অভিজ্ঞতা সম্পর্কে লিখুন..." required></textarea>
+              <label for="affName" class="sr-only" data-i18n="home.aff.nameLbl">আপনার পূর্ণ নাম</label>
+              <input type="text" id="affName" name="name" placeholder="আপনার পূর্ণ নাম" data-i18n-placeholder="home.aff.nameLbl" autocomplete="name" required />
+              <label for="affEmail" class="sr-only" data-i18n="home.aff.emailLbl">আপনার ইমেল</label>
+              <input type="email" id="affEmail" name="email" placeholder="আপনার ইমেল" data-i18n-placeholder="home.aff.emailLbl" autocomplete="email" required />
+              <label for="affPhone" class="sr-only" data-i18n="home.aff.phoneLbl">ফোন নম্বর (বিকাশ/নগদ)</label>
+              <input type="tel" id="affPhone" name="phone" placeholder="ফোন নম্বর (বিকাশ/নগদ)" data-i18n-placeholder="home.aff.phoneLbl" autocomplete="tel" inputmode="tel" required />
+              <label for="affExp" class="sr-only" data-i18n="home.aff.expLbl">মার্কেটিং অভিজ্ঞতা</label>
+              <textarea id="affExp" name="details" rows="3" placeholder="আপনার মার্কেটিং অভিজ্ঞতা সম্পর্কে লিখুন..." data-i18n-placeholder="home.aff.expPh" required></textarea>
               <button type="submit" class="btn btn-primary form-submit">
-                আবেদন জমা দিন <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                <span data-i18n="home.aff.submit">আবেদন জমা দিন</span> <i class="fas fa-paper-plane" aria-hidden="true"></i>
               </button>
             </div>
           </form>
@@ -905,80 +945,80 @@
     <section id="faq" style="padding: 120px 0; background: var(--bg-body)">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-subtitle">সচরাচর জিজ্ঞাসা</span>
-          <h2 class="section-title">সাধারণ প্রশ্নাবলী</h2>
+          <span class="section-subtitle" data-i18n="home.faq.subtitle">সচরাচর জিজ্ঞাসা</span>
+          <h2 class="section-title" data-i18n="home.faq.title">সাধারণ প্রশ্নাবলী</h2>
         </div>
 
         <div class="faq-grid reveal">
           <div class="faq-item">
             <h3 class="faq-question">
               <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-home-1">
-                <span>Next Xen IT কী ধরণের সফটওয়্যার তৈরি করে?</span>
+                <span data-i18n="home.faq.q1">Next Xen IT কী ধরণের সফটওয়্যার তৈরি করে?</span>
                 <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
               </button>
             </h3>
             <div class="faq-body" id="faq-home-1">
-              <p>আমরা সব ধরণের এন্টারপ্রাইজ সফটওয়্যার যেমন HR &amp; পেরোল, ইনভেন্টরি, ই-কমার্স ওয়েবসাইট, এবং কাস্টম মোবাইল অ্যাপ্লিকেশন তৈরি করি।</p>
+              <p data-i18n="home.faq.a1">আমরা সব ধরণের এন্টারপ্রাইজ সফটওয়্যার যেমন HR &amp; পেরোল, ইনভেন্টরি, ই-কমার্স ওয়েবসাইট, এবং কাস্টম মোবাইল অ্যাপ্লিকেশন তৈরি করি।</p>
             </div>
           </div>
 
           <div class="faq-item">
             <h3 class="faq-question">
               <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-home-2">
-                <span>সফটওয়্যার তৈরি করতে কেমন খরচ হয়?</span>
+                <span data-i18n="home.faq.q2">সফটওয়্যার তৈরি করতে কেমন খরচ হয়?</span>
                 <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
               </button>
             </h3>
             <div class="faq-body" id="faq-home-2">
-              <p>খরচ মূলত সফটওয়্যারের ফিচার এবং জটিলতার ওপর নির্ভর করে। আমরা আপনার প্রয়োজন শুনে একটি সাশ্রয়ী বাজেট অফার করি।</p>
+              <p data-i18n="home.faq.a2">খরচ মূলত সফটওয়্যারের ফিচার এবং জটিলতার ওপর নির্ভর করে। আমরা আপনার প্রয়োজন শুনে একটি সাশ্রয়ী বাজেট অফার করি।</p>
             </div>
           </div>
 
           <div class="faq-item">
             <h3 class="faq-question">
               <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-home-3">
-                <span>সফটওয়্যার কি সব ধরণের ডিভাইসে চলবে?</span>
+                <span data-i18n="home.faq.q3">সফটওয়্যার কি সব ধরণের ডিভাইসে চলবে?</span>
                 <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
               </button>
             </h3>
             <div class="faq-body" id="faq-home-3">
-              <p>হ্যাঁ, আমাদের তৈরি সব সফটওয়্যার এবং ওয়েবসাইট রেসপন্সিভ। এটি মোবাইল, ট্যাবলেট এবং ডেস্কটপ সব ডিভাইসেই স্মুথলি চলবে।</p>
+              <p data-i18n="home.faq.a3">হ্যাঁ, আমাদের তৈরি সব সফটওয়্যার এবং ওয়েবসাইট রেসপন্সিভ। এটি মোবাইল, ট্যাবলেট এবং ডেস্কটপ সব ডিভাইসেই স্মুথলি চলবে।</p>
             </div>
           </div>
 
           <div class="faq-item">
             <h3 class="faq-question">
               <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-home-4">
-                <span>আমার ডেটা কতটা নিরাপদ থাকবে?</span>
+                <span data-i18n="home.faq.q4">আমার ডেটা কতটা নিরাপদ থাকবে?</span>
                 <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
               </button>
             </h3>
             <div class="faq-body" id="faq-home-4">
-              <p>আমরা ডেটা সিকিউরিটিকে সর্বোচ্চ গুরুত্ব দিই। আপনার সফটওয়্যারে এনক্রিপটেড ডেটাবেস এবং লেটেস্ট সিকিউরিটি প্রোটোকল ব্যবহার করা হয়।</p>
+              <p data-i18n="home.faq.a4">আমরা ডেটা সিকিউরিটিকে সর্বোচ্চ গুরুত্ব দিই। আপনার সফটওয়্যারে এনক্রিপটেড ডেটাবেস এবং লেটেস্ট সিকিউরিটি প্রোটোকল ব্যবহার করা হয়।</p>
             </div>
           </div>
 
           <div class="faq-item">
             <h3 class="faq-question">
               <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-home-5">
-                <span>সফটওয়্যারের সোর্স কোড কি আমি পাবো?</span>
+                <span data-i18n="home.faq.q5">সফটওয়্যারের সোর্স কোড কি আমি পাবো?</span>
                 <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
               </button>
             </h3>
             <div class="faq-body" id="faq-home-5">
-              <p>হ্যাঁ, চুক্তি অনুযায়ী প্রজেক্ট শেষে সফটওয়্যারের মালিকানা এবং প্রয়োজনীয় সোর্স কোড ক্লায়েন্টকে বুঝিয়ে দেওয়া হয়।</p>
+              <p data-i18n="home.faq.a5">হ্যাঁ, চুক্তি অনুযায়ী প্রজেক্ট শেষে সফটওয়্যারের মালিকানা এবং প্রয়োজনীয় সোর্স কোড ক্লায়েন্টকে বুঝিয়ে দেওয়া হয়।</p>
             </div>
           </div>
 
           <div class="faq-item">
             <h3 class="faq-question">
               <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-home-6">
-                <span>বিদ্যমান সফটওয়্যারের সাথে কি নতুন ফিচার যোগ করা সম্ভব?</span>
+                <span data-i18n="home.faq.q6">বিদ্যমান সফটওয়্যারের সাথে কি নতুন ফিচার যোগ করা সম্ভব?</span>
                 <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
               </button>
             </h3>
             <div class="faq-body" id="faq-home-6">
-              <p>অবশ্যই! আপনার আগে থেকে থাকা সিস্টেমে নতুন ফিচার বা এপিআই ইন্টিগ্রেশনের মাধ্যমে আমরা আধুনিকায়ন করতে পারি।</p>
+              <p data-i18n="home.faq.a6">অবশ্যই! আপনার আগে থেকে থাকা সিস্টেমে নতুন ফিচার বা এপিআই ইন্টিগ্রেশনের মাধ্যমে আমরা আধুনিকায়ন করতে পারি।</p>
             </div>
           </div>
         </div>
@@ -989,22 +1029,22 @@
     <section id="contact" style="padding: 120px 0; background: var(--bg-light)">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-subtitle">যোগাযোগ</span>
-          <h2 class="section-title">প্রজেক্ট শুরু করতে চান?</h2>
-          <p class="section-desc">
+          <span class="section-subtitle" data-i18n="home.contact.subtitle">যোগাযোগ</span>
+          <h2 class="section-title" data-i18n="home.contact.title">প্রজেক্ট শুরু করতে চান?</h2>
+          <p class="section-desc" data-i18n="home.contact.desc">
             আপনার আইডিয়া বা প্রয়োজন জানান — আমাদের টিম দ্রুত আপনার সাথে যোগাযোগ করবে।
           </p>
         </div>
 
         <div class="contact-wrapper reveal">
           <div>
-            <p class="contact-intro">
+            <p class="contact-intro" data-i18n="home.contact.intro">
               ফর্ম পূরণ করুন অথবা সরাসরি কল, হোয়াটসঅ্যাপ বা ইমেইলে যোগাযোগ করুন।
             </p>
             <a href="tel:+8801763108284" class="contact-info-card">
               <div class="contact-icon phone"><i class="fas fa-phone-alt" aria-hidden="true"></i></div>
               <div>
-                <h4>কল করুন</h4>
+                <h4 data-i18n="home.contact.callTitle">কল করুন</h4>
                 <span>+880 1763 108284</span>
               </div>
             </a>
@@ -1012,44 +1052,44 @@
             <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="contact-info-card">
               <div class="contact-icon whatsapp"><i class="fab fa-whatsapp" aria-hidden="true"></i></div>
               <div>
-                <h4>হোয়াটসঅ্যাপ</h4>
-                <span>মেসেজ পাঠান</span>
+                <h4 data-i18n="home.contact.waTitle">হোয়াটসঅ্যাপ</h4>
+                <span data-i18n="home.contact.waSub">মেসেজ পাঠান</span>
               </div>
             </a>
 
             <a href="mailto:contact@nextxenit.com" class="contact-info-card">
               <div class="contact-icon email"><i class="fas fa-envelope" aria-hidden="true"></i></div>
               <div>
-                <h4>ইমেইল করুন</h4>
+                <h4 data-i18n="home.contact.emailTitle">ইমেইল করুন</h4>
                 <span>contact@nextxenit.com</span>
               </div>
             </a>
           </div>
 
           <form class="contact-form glass-card" id="projectForm" data-form="project">
-            <h3 style="margin-bottom: 1.5rem">বার্তা পাঠান</h3>
-            <label for="contactName" class="sr-only">আপনার নাম</label>
-            <input type="text" id="contactName" name="name" placeholder="আপনার নাম" autocomplete="name" required />
-            <label for="contactEmail" class="sr-only">আপনার ইমেল</label>
-            <input type="email" id="contactEmail" name="email" placeholder="আপনার ইমেল" autocomplete="email" required />
-            <label for="contactMobile" class="sr-only">ফোন নম্বর</label>
-            <input type="tel" id="contactMobile" name="mobile" placeholder="ফোন নম্বর" autocomplete="tel" inputmode="tel" required />
+            <h3 style="margin-bottom: 1.5rem" data-i18n="home.contact.formTitle">বার্তা পাঠান</h3>
+            <label for="contactName" class="sr-only" data-i18n="home.contact.nameLbl">আপনার নাম</label>
+            <input type="text" id="contactName" name="name" placeholder="আপনার নাম" data-i18n-placeholder="home.contact.nameLbl" autocomplete="name" required />
+            <label for="contactEmail" class="sr-only" data-i18n="home.contact.emailLbl">আপনার ইমেল</label>
+            <input type="email" id="contactEmail" name="email" placeholder="আপনার ইমেল" data-i18n-placeholder="home.contact.emailLbl" autocomplete="email" required />
+            <label for="contactMobile" class="sr-only" data-i18n="home.contact.mobileLbl">ফোন নম্বর</label>
+            <input type="tel" id="contactMobile" name="mobile" placeholder="ফোন নম্বর" data-i18n-placeholder="home.contact.mobileLbl" autocomplete="tel" inputmode="tel" required />
 
-            <label for="projectSelect" class="sr-only">প্রজেক্ট বেছে নিন</label>
+            <label for="projectSelect" class="sr-only" data-i18n="home.contact.selectLbl">প্রজেক্ট বেছে নিন</label>
             <select id="projectSelect" name="project" required>
-              <option value="" disabled selected>প্রজেক্ট বেছে নিন</option>
-              <option value="hr-payroll">HR &amp; পেরোল</option>
+              <option value="" disabled selected data-i18n="home.contact.selectOpt0">প্রজেক্ট বেছে নিন</option>
+              <option value="hr-payroll" data-i18n="common.footer.hr">HR &amp; পেরোল</option>
               <option value="dr-hour">Dr Hour</option>
               <option value="dinepos">DinePOS</option>
               <option value="edusync">EduSync</option>
               <option value="rinshiri">Rinshiri</option>
-              <option value="custom">অন্যান্য / কাস্টম প্রজেক্ট</option>
+              <option value="custom" data-i18n="home.contact.selectCustom">অন্যান্য / কাস্টম প্রজেক্ট</option>
             </select>
 
-            <label for="contactMessage" class="sr-only">প্রজেক্ট সম্পর্কে বিস্তারিত</label>
-            <textarea id="contactMessage" name="message" rows="4" placeholder="প্রজেক্ট সম্পর্কে বিস্তারিত লিখুন..." required></textarea>
+            <label for="contactMessage" class="sr-only" data-i18n="home.contact.msgLbl">প্রজেক্ট সম্পর্কে বিস্তারিত</label>
+            <textarea id="contactMessage" name="message" rows="4" placeholder="প্রজেক্ট সম্পর্কে বিস্তারিত লিখুন..." data-i18n-placeholder="home.contact.msgPh" required></textarea>
             <button type="submit" class="btn btn-primary form-submit">
-              মেসেজ পাঠান <i class="fas fa-paper-plane" aria-hidden="true"></i>
+              <span data-i18n="home.contact.submit">মেসেজ পাঠান</span> <i class="fas fa-paper-plane" aria-hidden="true"></i>
             </button>
           </form>
         </div>
@@ -1062,11 +1102,11 @@
       <div class="container">
         <div class="footer-top">
           <div class="footer-brand">
-            <a href="./" class="logo" aria-label="Next Xen IT - হোম">
+            <a href="./" class="logo" aria-label="Next Xen IT - হোম" data-i18n-aria="common.nav.logoAria">
               <img src="images/brand/logo.webp" alt="" class="brand-logo" width="51" height="34" loading="lazy" />
               <span class="text-gradient">Next Xen IT</span>
             </a>
-            <p class="footer-desc">
+            <p class="footer-desc" data-i18n="common.footer.desc">
               আমরা আধুনিক প্রযুক্তির মাধ্যমে আপনার ব্যবসার ডিজিটাল রূপান্তর এবং
               দীর্ঘমেয়াদী সফলতা নিশ্চিত করি। বিশ্বাস ও আস্থার সাথে আমরা আছি
               আপনার পাশে।
@@ -1080,70 +1120,70 @@
           </div>
 
           <div class="footer-col">
-            <h4>দ্রুত লিঙ্ক</h4>
+            <h4 data-i18n="common.footer.quickLinks">দ্রুত লিঙ্ক</h4>
             <ul class="footer-list">
-              <li><a href="#home" class="footer-link">হোম পেজ</a></li>
-              <li><a href="#services" class="footer-link">আমাদের সেবা</a></li>
-              <li><a href="#about" class="footer-link">আমাদের সম্পর্কে</a></li>
-              <li><a href="#affiliate" class="footer-link">অ্যাফিলিয়েট প্রোগ্রাম</a></li>
-              <li><a href="#faq" class="footer-link">প্রশ্নোত্তর</a></li>
-              <li><a href="#contact" class="footer-link">যোগাযোগ</a></li>
+              <li><a href="#home" class="footer-link" data-i18n="common.footer.homePage">হোম পেজ</a></li>
+              <li><a href="#services" class="footer-link" data-i18n="common.footer.ourServices">আমাদের সেবা</a></li>
+              <li><a href="#about" class="footer-link" data-i18n="common.footer.aboutUs">আমাদের সম্পর্কে</a></li>
+              <li><a href="#affiliate" class="footer-link" data-i18n="common.footer.affiliateProgram">অ্যাফিলিয়েট প্রোগ্রাম</a></li>
+              <li><a href="#faq" class="footer-link" data-i18n="common.footer.faq">প্রশ্নোত্তর</a></li>
+              <li><a href="#contact" class="footer-link" data-i18n="common.footer.contact">যোগাযোগ</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h4>সেবাসমূহ</h4>
+            <h4 data-i18n="common.footer.servicesTitle">সেবাসমূহ</h4>
             <ul class="footer-list">
-              <li><a href="hr-payroll.html" class="footer-link">HR ও পেরোল</a></li>
-              <li><a href="dr-hour.html" class="footer-link">Dr Hour (স্মার্ট বুকিং)</a></li>
-              <li><a href="dinepos.html" class="footer-link">DinePOS (রেস্টুরেন্ট POS)</a></li>
-              <li><a href="edusync.html" class="footer-link">EduSync (এডুকেশন)</a></li>
-              <li><a href="rinshiri.html" class="footer-link">Rinshiri (ক্ষুদ্রঋণ ERP)</a></li>
+              <li><a href="hr-payroll.html" class="footer-link" data-i18n="common.footer.hr">HR ও পেরোল</a></li>
+              <li><a href="dr-hour.html" class="footer-link" data-i18n="common.footer.drHour">Dr Hour (স্মার্ট বুকিং)</a></li>
+              <li><a href="dinepos.html" class="footer-link" data-i18n="common.footer.dinepos">DinePOS (রেস্টুরেন্ট POS)</a></li>
+              <li><a href="edusync.html" class="footer-link" data-i18n="common.footer.edusync">EduSync (এডুকেশন)</a></li>
+              <li><a href="rinshiri.html" class="footer-link" data-i18n="common.footer.rinshiri">Rinshiri (ক্ষুদ্রঋণ ERP)</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h4>যোগাযোগ</h4>
+            <h4 data-i18n="common.footer.contact">যোগাযোগ</h4>
             <ul class="footer-list">
               <li><a href="tel:+8801763108284" class="footer-link"><i class="fas fa-phone-alt" aria-hidden="true"></i> +880 1763 108284</a></li>
               <li><a href="mailto:contact@nextxenit.com" class="footer-link"><i class="fas fa-envelope" aria-hidden="true"></i> contact@nextxenit.com</a></li>
-              <li><a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="footer-link"><i class="fab fa-whatsapp" aria-hidden="true"></i> হোয়াটসঅ্যাপ</a></li>
-              <li><span class="footer-link"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ঢাকা, বাংলাদেশ</span></li>
+              <li><a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="footer-link"><i class="fab fa-whatsapp" aria-hidden="true"></i> <span data-i18n="common.footer.whatsapp">হোয়াটসঅ্যাপ</span></a></li>
+              <li><span class="footer-link"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> <span data-i18n="common.footer.location">ঢাকা, বাংলাদেশ</span></span></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
           <div class="footer-copyright">
-            &copy; <span id="currentYear">২০২৬</span> <b>Next Xen IT</b> | সর্বস্বত্ব সংরক্ষিত
+            &copy; <span id="currentYear">২০২৬</span> <b>Next Xen IT</b> | <span data-i18n="common.footer.rights">সর্বস্বত্ব সংরক্ষিত</span>
           </div>
           <div class="footer-legal-links">
-            <a href="privacy-policy.html" class="footer-legal-link">গোপনীয়তা নীতি</a>
-            <a href="terms-of-use.html" class="footer-legal-link">ব্যবহারের শর্তাবলী</a>
-            <a href="refund-policy.html" class="footer-legal-link">রিফান্ড পলিসি</a>
-            <a href="cookie-policy.html" class="footer-legal-link">কুকি পলিসি</a>
+            <a href="privacy-policy.html" class="footer-legal-link" data-i18n="common.footer.privacy">গোপনীয়তা নীতি</a>
+            <a href="terms-of-use.html" class="footer-legal-link" data-i18n="common.footer.terms">ব্যবহারের শর্তাবলী</a>
+            <a href="refund-policy.html" class="footer-legal-link" data-i18n="common.footer.refund">রিফান্ড পলিসি</a>
+            <a href="cookie-policy.html" class="footer-legal-link" data-i18n="common.footer.cookie">কুকি পলিসি</a>
           </div>
         </div>
       </div>
     </footer>
 
-    <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="whatsapp-float" aria-label="হোয়াটসঅ্যাপে মেসেজ পাঠান">
+    <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="whatsapp-float" aria-label="হোয়াটসঅ্যাপে মেসেজ পাঠান" data-i18n-aria="common.float.whatsappAria">
       <i class="fab fa-whatsapp" aria-hidden="true"></i>
     </a>
-    <button id="backToTop" class="back-to-top" type="button" aria-label="উপরে যান">
+    <button id="backToTop" class="back-to-top" type="button" aria-label="উপরে যান" data-i18n-aria="common.float.backToTopAria">
       <i class="fas fa-arrow-up" aria-hidden="true"></i>
     </button>
 
     <!-- Floating Conversion Marketing Dock -->
-    <div id="floatingDock" class="floating-conversion-dock" aria-label="দ্রুত যোগাযোগ ও ডেমো">
-      <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="dock-btn whatsapp" aria-label="হোয়াটসঅ্যাপে চ্যাট করুন">
-        <i class="fab fa-whatsapp"></i> <span>হোয়াটসঅ্যাপ</span>
+    <div id="floatingDock" class="floating-conversion-dock" aria-label="দ্রুত যোগাযোগ ও ডেমো" data-i18n-aria="common.dock.aria">
+      <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="dock-btn whatsapp" aria-label="হোয়াটসঅ্যাপে চ্যাট করুন" data-i18n-aria="common.dock.whatsappAria">
+        <i class="fab fa-whatsapp"></i> <span data-i18n="common.dock.whatsapp">হোয়াটসঅ্যাপ</span>
       </a>
-      <button type="button" class="dock-btn demo btn-open-demo-modal" aria-label="ফ্রি ডেমো বুক করুন">
-        <i class="fas fa-rocket"></i> <span>ফ্রি ডেমো</span>
+      <button type="button" class="dock-btn demo btn-open-demo-modal" aria-label="ফ্রি ডেমো বুক করুন" data-i18n-aria="common.dock.demoAria">
+        <i class="fas fa-rocket"></i> <span data-i18n="common.dock.demo">ফ্রি ডেমো</span>
       </button>
-      <a href="tel:+8801763108284" class="dock-btn call" aria-label="সরাসরি কল করুন">
-        <i class="fas fa-phone-alt"></i> <span>কল করুন</span>
+      <a href="tel:+8801763108284" class="dock-btn call" aria-label="সরাসরি কল করুন" data-i18n-aria="common.dock.callAria">
+        <i class="fas fa-phone-alt"></i> <span data-i18n="common.dock.call">কল করুন</span>
       </a>
     </div>
 
@@ -1151,40 +1191,41 @@
     <div id="quickDemoModal" class="quick-demo-modal" role="dialog" aria-modal="true" aria-labelledby="quickDemoTitle">
       <div class="quick-demo-overlay" id="quickDemoOverlay"></div>
       <div class="quick-demo-card">
-        <button type="button" class="quick-demo-close" id="quickDemoClose" aria-label="বন্ধ করুন"><i class="fas fa-times" aria-hidden="true"></i></button>
+        <button type="button" class="quick-demo-close" id="quickDemoClose" aria-label="বন্ধ করুন" data-i18n-aria="home.modal.closeAria"><i class="fas fa-times" aria-hidden="true"></i></button>
         <div style="margin-bottom: 1.25rem;">
-          <span style="background: rgba(37, 99, 235, 0.1); color: var(--primary); padding: 4px 12px; border-radius: 9999px; font-weight: 700; font-size: 0.78rem; display: inline-block;">ইনস্ট্যান্ট এক্সেস</span>
-          <h3 id="quickDemoTitle" style="font-size: 1.6rem; margin-top: 0.5rem; margin-bottom: 0.35rem; font-weight: 800;">ফ্রি ডেমো বুক করুন</h3>
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">আপনার পছন্দের সফটওয়্যারটির পূর্ণাঙ্গ ফিচার দেখতে নিচের তথ্য দিন। আমাদের টিম ৩০ মিনিটের মধ্যে ডেমো প্রস্তুত করবে।</p>
+          <span style="background: rgba(37, 99, 235, 0.1); color: var(--primary); padding: 4px 12px; border-radius: 9999px; font-weight: 700; font-size: 0.78rem; display: inline-block;" data-i18n="home.modal.badge">ইনস্ট্যান্ট এক্সেস</span>
+          <h3 id="quickDemoTitle" style="font-size: 1.6rem; margin-top: 0.5rem; margin-bottom: 0.35rem; font-weight: 800;" data-i18n="home.modal.title">ফ্রি ডেমো বুক করুন</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;" data-i18n="home.modal.desc">আপনার পছন্দের সফটওয়্যারটির পূর্ণাঙ্গ ফিচার দেখতে নিচের তথ্য দিন। আমাদের টিম ৩০ মিনিটের মধ্যে ডেমো প্রস্তুত করবে।</p>
         </div>
         <form id="quickDemoForm" data-form="project">
           <div style="margin-bottom: 0.85rem;">
-            <input type="text" name="name" class="roi-select" placeholder="আপনার নাম *" required style="padding: 0.75rem 1rem;" />
+            <input type="text" name="name" class="roi-select" placeholder="আপনার নাম *" data-i18n-placeholder="home.modal.namePh" required style="padding: 0.75rem 1rem;" />
           </div>
           <div style="margin-bottom: 0.85rem;">
-            <input type="tel" name="mobile" class="roi-select" placeholder="মোবাইল নম্বর *" inputmode="tel" required style="padding: 0.75rem 1rem;" />
+            <input type="tel" name="mobile" class="roi-select" placeholder="মোবাইল নম্বর *" data-i18n-placeholder="home.modal.mobilePh" inputmode="tel" required style="padding: 0.75rem 1rem;" />
           </div>
           <div style="margin-bottom: 0.85rem;">
-            <input type="email" name="email" class="roi-select" placeholder="আপনার ইমেইল *" required style="padding: 0.75rem 1rem;" />
+            <input type="email" name="email" class="roi-select" placeholder="আপনার ইমেইল *" data-i18n-placeholder="home.modal.emailPh" required style="padding: 0.75rem 1rem;" />
           </div>
           <div style="margin-bottom: 1.25rem;">
             <select name="project" id="quickDemoProductSelect" class="roi-select" required style="padding: 0.75rem 1rem;">
-              <option value="edusync">EduSync (স্কুল ERP)</option>
-              <option value="hr-payroll">HR &amp; পেরোল</option>
-              <option value="dr-hour">Dr Hour (স্মার্ট ক্লিনিক)</option>
-              <option value="dinepos">DinePOS (রেস্টুরেন্ট ও ক্যাফে POS)</option>
-              <option value="rinshiri">Rinshiri (ক্ষুদ্রঋণ ও সমিতি)</option>
-              <option value="custom">অন্যান্য / কাস্টম সফটওয়্যার</option>
+              <option value="edusync" data-i18n="home.modal.opt.edusync">EduSync (স্কুল ERP)</option>
+              <option value="hr-payroll" data-i18n="home.modal.opt.hr">HR &amp; পেরোল</option>
+              <option value="dr-hour" data-i18n="home.modal.opt.drhour">Dr Hour (স্মার্ট ক্লিনিক)</option>
+              <option value="dinepos" data-i18n="home.modal.opt.dinepos">DinePOS (রেস্টুরেন্ট ও ক্যাফে POS)</option>
+              <option value="rinshiri" data-i18n="home.modal.opt.rinshiri">Rinshiri (ক্ষুদ্রঋণ ও সমিতি)</option>
+              <option value="custom" data-i18n="home.modal.opt.custom">অন্যান্য / কাস্টম সফটওয়্যার</option>
             </select>
           </div>
           <input type="hidden" name="message" value="Requested free demo from quick marketing popup" />
           <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem; font-weight: 700;">
-            <i class="fas fa-paper-plane me-1"></i> ডেমো রিকোয়েস্ট পাঠান
+            <i class="fas fa-paper-plane me-1"></i> <span data-i18n="home.modal.submit">ডেমো রিকোয়েস্ট পাঠান</span>
           </button>
         </form>
       </div>
     </div>
 
+    <script src="js/i18n.js" defer></script>
     <script src="js/script.js" defer></script>
   </body>
 </html>

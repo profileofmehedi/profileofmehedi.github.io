@@ -21,6 +21,41 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qLang = params.get("lang");
+          if (qLang === "en" || qLang === "bn") localStorage.setItem("lang", qLang);
+          var saved = localStorage.getItem("lang");
+          var geoLang = null;
+          try {
+            var cached = JSON.parse(localStorage.getItem("nx_geo_cache") || "null");
+            if (cached && Date.now() - cached.ts < 86400000 && (cached.lang === "en" || cached.lang === "bn")) {
+              geoLang = cached.lang;
+            }
+          } catch (e) {}
+          var lang = saved === "en" || saved === "bn" ? saved : geoLang;
+          if (!lang) {
+            var tz = "";
+            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+            var navLangs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+            var hasBn = false;
+            for (var i = 0; i < navLangs.length; i++) {
+              if (String(navLangs[i]).toLowerCase().indexOf("bn") === 0) { hasBn = true; break; }
+            }
+            lang = tz === "Asia/Dhaka" || hasBn ? "bn" : "en";
+          }
+          document.documentElement.setAttribute("data-lang", lang);
+          document.documentElement.setAttribute("lang", lang);
+          window.__NX_LANG__ = lang;
+          if (lang === "en") {
+            document.documentElement.classList.add("i18n-pending");
+            setTimeout(function () { document.documentElement.classList.remove("i18n-pending"); }, 500);
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Icons & PWA -->
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -101,33 +136,37 @@
       }
     </script>
   </head>
-  <body>
+  <body data-page="rinshiri">
     <!-- Skip to main content -->
-    <a href="#main" class="skip-to-content">মূল বিষয়বস্তুতে যান</a>
+    <a href="#main" class="skip-to-content" data-i18n="common.skip">মূল বিষয়বস্তুতে যান</a>
 
     <!-- NAVBAR -->
-    <nav class="navbar" id="navbar" aria-label="প্রধান নেভিগেশন">
+    <nav class="navbar" id="navbar" aria-label="প্রধান নেভিগেশন" data-i18n-aria="common.nav.aria">
       <div class="nav-container">
-        <a href="./" class="logo" aria-label="Next Xen IT - হোম">
-          <img src="images/brand/logo.webp" alt="Next Xen IT লোগো" class="brand-logo" width="51" height="34" fetchpriority="high" />
+        <a href="./" class="logo" aria-label="Next Xen IT - হোম" data-i18n-aria="common.nav.logoAria">
+          <img src="images/brand/logo.webp" alt="Next Xen IT লোগো" data-i18n-alt="common.nav.logoAlt" class="brand-logo" width="51" height="34" fetchpriority="high" />
           <span class="text-gradient">Next Xen IT</span>
         </a>
 
-        <button class="mobile-toggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="navLinks">
+        <button class="mobile-toggle" type="button" aria-label="মেনু খুলুন" data-i18n-aria="common.nav.menuOpen" aria-expanded="false" aria-controls="navLinks">
           <span class="bar"></span>
           <span class="bar"></span>
           <span class="bar"></span>
         </button>
 
         <ul class="nav-links" id="navLinks">
-          <li><a href="./#home" class="nav-link">হোম</a></li>
-          <li><a href="./#playground" class="nav-link">SaaS প্ল্যাটফর্ম</a></li>
-          <li><a href="./#services" class="nav-link">সেবা</a></li>
-          <li><a href="./#calculator" class="nav-link">ক্যালকুলেটর</a></li>
-          <li><a href="./#about" class="nav-link">আমাদের সম্পর্কে</a></li>
-          <li><a href="./#contact" class="btn btn-primary nav-cta">যোগাযোগ</a></li>
-          <li>
-            <button class="theme-toggle" type="button" aria-label="থিম পরিবর্তন করুন">
+          <li><a href="./#home" class="nav-link" data-i18n="common.nav.home">হোম</a></li>
+          <li><a href="./#playground" class="nav-link" data-i18n="common.nav.saas">SaaS প্ল্যাটফর্ম</a></li>
+          <li><a href="./#services" class="nav-link" data-i18n="common.nav.services">সেবা</a></li>
+          <li><a href="./#calculator" class="nav-link" data-i18n="common.nav.calculator">ক্যালকুলেটর</a></li>
+          <li><a href="./#about" class="nav-link" data-i18n="common.nav.about">আমাদের সম্পর্কে</a></li>
+          <li><a href="./#contact" class="btn btn-primary nav-cta" data-i18n="common.nav.contact">যোগাযোগ</a></li>
+          <li class="nav-controls">
+            <button class="lang-toggle" type="button" aria-label="ভাষা পরিবর্তন করুন (বাংলা / English)" data-i18n-aria="common.nav.langAria">
+              <span class="lang-opt active" data-lang-opt="bn">বাং</span>
+              <span class="lang-opt" data-lang-opt="en">EN</span>
+            </button>
+            <button class="theme-toggle" type="button" aria-label="থিম পরিবর্তন করুন" data-i18n-aria="common.nav.themeAria">
               <i class="fas fa-moon" aria-hidden="true"></i>
             </button>
           </li>
@@ -141,8 +180,8 @@
         <div class="container">
           <nav aria-label="Breadcrumb">
             <ol class="breadcrumb" style="justify-content: flex-start; margin-bottom: 1.5rem;">
-              <li><a href="./">হোম</a></li>
-              <li><a href="./#services">সেবাসমূহ</a></li>
+              <li><a href="./" data-i18n="detail.breadcrumb.home">হোম</a></li>
+              <li><a href="./#services" data-i18n="detail.breadcrumb.services">সেবাসমূহ</a></li>
               <li aria-current="page">Rinshiri</li>
             </ol>
           </nav>
@@ -152,37 +191,37 @@
             <div class="detail-hero-content reveal">
               <div class="detail-badge-pill">
                 <span class="live-pulse-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px rgba(16,185,129,0.7);"></span>
-                <span>লাইভ ক্লাউড ERP • v2.4 প্রোডাকশন রেডি</span>
+                <span data-i18n="detail.badge.live">লাইভ ক্লাউড ERP • v2.4 প্রোডাকশন রেডি</span>
               </div>
-              <h1 class="detail-hero-title">Rinshiri - ক্ষুদ্রঋণ ও সমবায় সমিতির কমপ্লিট অটোমেশন ERP</h1>
-              <p class="detail-hero-desc">মাঠপর্যায়ের মোবাইল কিস্তি কালেকশন, তাৎক্ষণিক এসএমএস ডিজিটাল পাসবুক, ঋণ বিতরণ এবং PKSF ও সমবায় অধিদপ্তর স্ট্যান্ডার্ড একাউন্টিং সফটওয়্যার।</p>
+              <h1 class="detail-hero-title" data-i18n="rinshiri.hero.title">Rinshiri - ক্ষুদ্রঋণ ও সমবায় সমিতির কমপ্লিট অটোমেশন ERP</h1>
+              <p class="detail-hero-desc" data-i18n="rinshiri.hero.desc">মাঠপর্যায়ের মোবাইল কিস্তি কালেকশন, তাৎক্ষণিক এসএমএস ডিজিটাল পাসবুক, ঋণ বিতরণ এবং PKSF ও সমবায় অধিদপ্তর স্ট্যান্ডার্ড একাউন্টিং সফটওয়্যার।</p>
 
               <!-- Key Metrics -->
               <div class="detail-stat-row">
                 <div class="detail-stat-box">
-                  <h4>১০০%</h4>
-                  <span>মাঠ পর্যায়ের স্বচ্ছতা</span>
+                  <h4 data-i18n="rinshiri.stat1.val">১০০%</h4>
+                  <span data-i18n="rinshiri.stat1.lbl">মাঠ পর্যায়ের স্বচ্ছতা</span>
                 </div>
                 <div class="detail-stat-box">
-                  <h4>ইনস্ট্যান্ট</h4>
-                  <span>এসএমএস ডিজিটাল পাসবুক</span>
+                  <h4 data-i18n="rinshiri.stat2.val">ইনস্ট্যান্ট</h4>
+                  <span data-i18n="rinshiri.stat2.lbl">এসএমএস ডিজিটাল পাসবুক</span>
                 </div>
                 <div class="detail-stat-box">
-                  <h4>অফলাইন</h4>
-                  <span>মোবাইল কালেকশন সাপোর্ট</span>
+                  <h4 data-i18n="rinshiri.stat3.val">অফলাইন</h4>
+                  <span data-i18n="rinshiri.stat3.lbl">মোবাইল কালেকশন সাপোর্ট</span>
                 </div>
               </div>
 
               <!-- Action CTAs -->
               <div class="detail-cta-row">
                 <a href="https://rinshiri.nextxenit.com" target="_blank" rel="noopener" class="btn btn-primary">
-                  লাইভ ডেমো এক্সপ্লোর করুন <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                  <span data-i18n="detail.cta.liveDemo">লাইভ ডেমো এক্সপ্লোর করুন</span> <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </a>
                 <a href="#demo" class="btn btn-outline">
-                  ফ্রি ট্রায়াল নিন <i class="fas fa-rocket" aria-hidden="true"></i>
+                  <span data-i18n="detail.cta.freeTrial">ফ্রি ট্রায়াল নিন</span> <i class="fas fa-rocket" aria-hidden="true"></i>
                 </a>
                 <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="btn" style="background: rgba(37, 211, 102, 0.1); color: #16a34a; border: 1px solid rgba(37, 211, 102, 0.3);">
-                  <i class="fab fa-whatsapp" aria-hidden="true"></i> হোয়াটসঅ্যাপ
+                  <i class="fab fa-whatsapp" aria-hidden="true"></i> <span data-i18n="detail.cta.whatsapp">হোয়াটসঅ্যাপ</span>
                 </a>
               </div>
             </div>
@@ -205,82 +244,82 @@
       <section class="page-section" id="features">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-subtitle">কেন বেছে নেবেন Rinshiri?</span>
-            <h2 class="section-title">আধুনিক ব্যবসায়িক ব্যবস্থাপনার পূর্ণাঙ্গ মডিউল</h2>
-            <p class="section-desc">প্রতিটি ফিচার আপনার প্রতিষ্ঠানের সময় ও খরচ বাঁচিয়ে শতভাগ কাজের স্বচ্ছতা নিশ্চিত করতে তৈরি।</p>
+            <span class="section-subtitle" data-i18n="rinshiri.features.subtitle">কেন বেছে নেবেন Rinshiri?</span>
+            <h2 class="section-title" data-i18n="detail.features.title">আধুনিক ব্যবসায়িক ব্যবস্থাপনার পূর্ণাঙ্গ মডিউল</h2>
+            <p class="section-desc" data-i18n="detail.features.desc">প্রতিটি ফিচার আপনার প্রতিষ্ঠানের সময় ও খরচ বাঁচিয়ে শতভাগ কাজের স্বচ্ছতা নিশ্চিত করতে তৈরি।</p>
           </div>
 
           <div class="detail-bento-grid">
             
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">ফিল্ড অ্যাপ</span>
+              <span class="detail-card-badge" data-i18n="rinshiri.f1.badge">ফিল্ড অ্যাপ</span>
               <div class="detail-card-visual">
-                <img src="images/features/rinshiri-icon-field.webp" alt="মাঠপর্যায়ে মোবাইল কিস্তি কালেকশন অ্যাপ" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/rinshiri-icon-field.webp" alt="মাঠপর্যায়ে মোবাইল কিস্তি কালেকশন অ্যাপ" data-i18n-alt="rinshiri.f1.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>মাঠপর্যায়ে মোবাইল কিস্তি কালেকশন অ্যাপ</h3>
-              <p>মাঠকর্মীরা স্মার্টফোন নিয়ে বাড়ি বাড়ি গিয়ে বা সমিতিতে বসে এক ক্লিকে সঞ্চয় ও ঋণের কিস্তি কালেকশন এন্ট্রি করতে পারেন।</p>
+              <h3 data-i18n="rinshiri.f1.title">মাঠপর্যায়ে মোবাইল কিস্তি কালেকশন অ্যাপ</h3>
+              <p data-i18n="rinshiri.f1.desc">মাঠকর্মীরা স্মার্টফোন নিয়ে বাড়ি বাড়ি গিয়ে বা সমিতিতে বসে এক ক্লিকে সঞ্চয় ও ঋণের কিস্তি কালেকশন এন্ট্রি করতে পারেন।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>ইন্টারনেট না থাকলেও অফলাইনে কালেকশন সুবিধা</span></li><li><i class="fas fa-circle-check"></i> <span>ব্লুটুথ পোর্টেবল প্রিন্টারে ছোট রসিদ প্রিন্টিং</span></li><li><i class="fas fa-circle-check"></i> <span>অফিসে এলে এক ক্লিকে সেন্ট্রাল ডেটাবেসে সিঙ্ক</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f1.c1">ইন্টারনেট না থাকলেও অফলাইনে কালেকশন সুবিধা</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f1.c2">ব্লুটুথ পোর্টেবল প্রিন্টারে ছোট রসিদ প্রিন্টিং</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f1.c3">অফিসে এলে এক ক্লিকে সেন্ট্রাল ডেটাবেসে সিঙ্ক</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">স্বচ্ছতা</span>
+              <span class="detail-card-badge" data-i18n="rinshiri.f2.badge">স্বচ্ছতা</span>
               <div class="detail-card-visual">
-                <img src="images/features/rinshiri-icon-sms.webp" alt="তাৎক্ষণিক SMS ডিজিটাল পাসবুক" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/rinshiri-icon-sms.webp" alt="তাৎক্ষণিক SMS ডিজিটাল পাসবুক" data-i18n-alt="rinshiri.f2.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>তাৎক্ষণিক SMS ডিজিটাল পাসবুক</h3>
-              <p>কিস্তি জমা হওয়ার সাথে সাথেই সদস্যের মোবাইলে স্বয়ংক্রিয় এসএমএস চলে যায়, যাতে বর্তমান ব্যালেন্স ও বকেয়া উল্লেখ থাকে।</p>
+              <h3 data-i18n="rinshiri.f2.title">তাৎক্ষণিক SMS ডিজিটাল পাসবুক</h3>
+              <p data-i18n="rinshiri.f2.desc">কিস্তি জমা হওয়ার সাথে সাথেই সদস্যের মোবাইলে স্বয়ংক্রিয় এসএমএস চলে যায়, যাতে বর্তমান ব্যালেন্স ও বকেয়া উল্লেখ থাকে।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>মাঠপর্যায়ে অর্থ আত্মসাৎ ও গরমিল শতভাগ বন্ধ</span></li><li><i class="fas fa-circle-check"></i> <span>সদস্যদের পূর্ণ আস্থা ও বিশ্বাস বৃদ্ধি</span></li><li><i class="fas fa-circle-check"></i> <span>বাংলা ভাষায় স্পষ্ট লেনদেন সংক্রান্ত মেসেজ</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f2.c1">মাঠপর্যায়ে অর্থ আত্মসাৎ ও গরমিল শতভাগ বন্ধ</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f2.c2">সদস্যদের পূর্ণ আস্থা ও বিশ্বাস বৃদ্ধি</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f2.c3">বাংলা ভাষায় স্পষ্ট লেনদেন সংক্রান্ত মেসেজ</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">সঞ্চয় স্কিম</span>
+              <span class="detail-card-badge" data-i18n="rinshiri.f3.badge">সঞ্চয় স্কিম</span>
               <div class="detail-card-visual">
-                <img src="images/features/rinshiri-icon-samity.webp" alt="মেম্বার সেভিংস, ডিপিএস ও এফডিআর" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/rinshiri-icon-samity.webp" alt="মেম্বার সেভিংস, ডিপিএস ও এফডিআর" data-i18n-alt="rinshiri.f3.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>মেম্বার সেভিংস, ডিপিএস ও এফডিআর</h3>
-              <p>দৈনিক, সাপ্তাহিক বা মাসিক সঞ্চয় হিসাব, ডিপিএস স্কিম এবং ফিক্সড ডিপোজিটের লাভ স্বয়ংক্রিয়ভাবে হিসাব হয়।</p>
+              <h3 data-i18n="rinshiri.f3.title">মেম্বার সেভিংস, ডিপিএস ও এফডিআর</h3>
+              <p data-i18n="rinshiri.f3.desc">দৈনিক, সাপ্তাহিক বা মাসিক সঞ্চয় হিসাব, ডিপিএস স্কিম এবং ফিক্সড ডিপোজিটের লাভ স্বয়ংক্রিয়ভাবে হিসাব হয়।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>বিভিন্ন মেয়াদের ডিপিএস ও এফডিআর পলিসি</span></li><li><i class="fas fa-circle-check"></i> <span>মেয়াদান্তে লাভ ও মূলধন উত্তোলনের ভাউচার</span></li><li><i class="fas fa-circle-check"></i> <span>সদস্য শেয়ার সার্টিফিকেট ও নমিনী ম্যানেজমেন্ট</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f3.c1">বিভিন্ন মেয়াদের ডিপিএস ও এফডিআর পলিসি</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f3.c2">মেয়াদান্তে লাভ ও মূলধন উত্তোলনের ভাউচার</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f3.c3">সদস্য শেয়ার সার্টিফিকেট ও নমিনী ম্যানেজমেন্ট</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">লোন প্রসেসিং</span>
+              <span class="detail-card-badge" data-i18n="rinshiri.f4.badge">লোন প্রসেসিং</span>
               <div class="detail-card-visual">
-                <img src="images/features/rinshiri-icon-loan.webp" alt="ঋণ বিতরণ ও অটোমেটেড কিস্তি শিডিউলিং" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/rinshiri-icon-loan.webp" alt="ঋণ বিতরণ ও অটোমেটেড কিস্তি শিডিউলিং" data-i18n-alt="rinshiri.f4.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>ঋণ বিতরণ ও অটোমেটেড কিস্তি শিডিউলিং</h3>
-              <p>ফ্ল্যাট বা ডিক্লাইনিং মেথডে ঋণ প্রস্তাবনা তৈরি, গ্যারান্টার ভেরিফিকেশন এবং স্বয়ংক্রিয় কিস্তি রিপেমেন্ট চার্ট।</p>
+              <h3 data-i18n="rinshiri.f4.title">ঋণ বিতরণ ও অটোমেটেড কিস্তি শিডিউলিং</h3>
+              <p data-i18n="rinshiri.f4.desc">ফ্ল্যাট বা ডিক্লাইনিং মেথডে ঋণ প্রস্তাবনা তৈরি, গ্যারান্টার ভেরিফিকেশন এবং স্বয়ংক্রিয় কিস্তি রিপেমেন্ট চার্ট।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>দৈনিক, সাপ্তাহিক, পাক্ষিক ও মাসিক কিস্তি চার্ট</span></li><li><i class="fas fa-circle-check"></i> <span>অগ্রিম কিস্তি বা আংশিক কিস্তি সমন্বয় সুবিধা</span></li><li><i class="fas fa-circle-check"></i> <span>ঋণ ক্লোজিং ও নো-অবজেকশন ক্লিয়ারেন্স</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f4.c1">দৈনিক, সাপ্তাহিক, পাক্ষিক ও মাসিক কিস্তি চার্ট</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f4.c2">অগ্রিম কিস্তি বা আংশিক কিস্তি সমন্বয় সুবিধা</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f4.c3">ঋণ ক্লোজিং ও নো-অবজেকশন ক্লিয়ারেন্স</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">মনিটরিং</span>
+              <span class="detail-card-badge" data-i18n="rinshiri.f5.badge">মনিটরিং</span>
               <div class="detail-card-visual">
-                <img src="images/features/rinshiri-icon-biometric.webp" alt="ডিউ অ্যালার্ট ও রিকভারি মনিটরিং" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/rinshiri-icon-biometric.webp" alt="ডিউ অ্যালার্ট ও রিকভারি মনিটরিং" data-i18n-alt="rinshiri.f5.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>ডিউ অ্যালার্ট ও রিকভারি মনিটরিং</h3>
-              <p>কোন সদস্যের কয়টি কিস্তি বকেয়া এবং কোন মাঠকর্মীর রিকভারি রেট কেমন — এক নজরে ড্যাশবোর্ডে স্পষ্ট দেখা যায়।</p>
+              <h3 data-i18n="rinshiri.f5.title">ডিউ অ্যালার্ট ও রিকভারি মনিটরিং</h3>
+              <p data-i18n="rinshiri.f5.desc">কোন সদস্যের কয়টি কিস্তি বকেয়া এবং কোন মাঠকর্মীর রিকভারি রেট কেমন — এক নজরে ড্যাশবোর্ডে স্পষ্ট দেখা যায়।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>খেলাপি ঋণগ্রহীতাদের স্বয়ংক্রিয় নোটিশ তালিকা</span></li><li><i class="fas fa-circle-check"></i> <span>মাঠকর্মীভিত্তিক কালেকশন টার্গেট ও রিকভারি ট্র্যাকিং</span></li><li><i class="fas fa-circle-check"></i> <span>কালেকশন শিট প্রিন্টিং ও ডে-এন্ড ক্লোজিং</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f5.c1">খেলাপি ঋণগ্রহীতাদের স্বয়ংক্রিয় নোটিশ তালিকা</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f5.c2">মাঠকর্মীভিত্তিক কালেকশন টার্গেট ও রিকভারি ট্র্যাকিং</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f5.c3">কালেকশন শিট প্রিন্টিং ও ডে-এন্ড ক্লোজিং</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">কমপ্লায়েন্স</span>
+              <span class="detail-card-badge" data-i18n="rinshiri.f6.badge">কমপ্লায়েন্স</span>
               <div class="detail-card-visual">
-                <img src="images/features/rinshiri-icon-pksf.webp" alt="PKSF ও MRA স্ট্যান্ডার্ড ফাইন্যান্সিয়াল অডিট" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/rinshiri-icon-pksf.webp" alt="PKSF ও MRA স্ট্যান্ডার্ড ফাইন্যান্সিয়াল অডিট" data-i18n-alt="rinshiri.f6.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>PKSF ও MRA স্ট্যান্ডার্ড ফাইন্যান্সিয়াল অডিট</h3>
-              <p>ক্ষুদ্রঋণ নিয়ন্ত্রণ কর্তৃপক্ষ (MRA) এবং PKSF-এর সকল স্ট্যান্ডার্ড রিপোর্ট ও ব্যালেন্স শিট স্বয়ংক্রিয় প্রস্তুত।</p>
+              <h3 data-i18n="rinshiri.f6.title">PKSF ও MRA স্ট্যান্ডার্ড ফাইন্যান্সিয়াল অডিট</h3>
+              <p data-i18n="rinshiri.f6.desc">ক্ষুদ্রঋণ নিয়ন্ত্রণ কর্তৃপক্ষ (MRA) এবং PKSF-এর সকল স্ট্যান্ডার্ড রিপোর্ট ও ব্যালেন্স শিট স্বয়ংক্রিয় প্রস্তুত।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>রিয়েলটাইম ট্রায়াল ব্যালেন্স, লেজার ও ক্যাশ ফ্লো</span></li><li><i class="fas fa-circle-check"></i> <span>ইনভেস্টমেন্ট ও লোন লস প্রভিশন (LLP) হিসাব</span></li><li><i class="fas fa-circle-check"></i> <span>ব্রাঞ্চভিত্তিক অডিট-রেডি ফাইনাল একাউন্টস</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f6.c1">রিয়েলটাইম ট্রায়াল ব্যালেন্স, লেজার ও ক্যাশ ফ্লো</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f6.c2">ইনভেস্টমেন্ট ও লোন লস প্রভিশন (LLP) হিসাব</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="rinshiri.f6.c3">ব্রাঞ্চভিত্তিক অডিট-রেডি ফাইনাল একাউন্টস</span></li>
               </ul>
             </article>
           </div>
@@ -291,24 +330,24 @@
       <section class="page-section app-showcase" id="app">
         <div class="container app-wrapper">
           <div class="app-text reveal">
-            <span class="section-subtitle"><i class="fab fa-android" aria-hidden="true"></i> মোবাইল ও ক্লাউড রেডি</span>
-            <h2 class="section-title">Rinshiri এখন আপনার হাতের মুঠোয়</h2>
-            <p class="section-desc">ওয়েব পোর্টালে কাজের পাশাপাশি যেকোনো জায়গা থেকে লাইভ মনিটরিং ও কার্যক্রম পরিচালনার জন্য রেসপন্সিভ মোবাইল ইন্টারফেস।</p>
+            <span class="section-subtitle"><i class="fab fa-android" aria-hidden="true"></i> <span data-i18n="detail.app.badge">মোবাইল ও ক্লাউড রেডি</span></span>
+            <h2 class="section-title" data-i18n="rinshiri.app.title">Rinshiri এখন আপনার হাতের মুঠোয়</h2>
+            <p class="section-desc" data-i18n="detail.app.desc">ওয়েব পোর্টালে কাজের পাশাপাশি যেকোনো জায়গা থেকে লাইভ মনিটরিং ও কার্যক্রম পরিচালনার জন্য রেসপন্সিভ মোবাইল ইন্টারফেস।</p>
             <ul class="demo-points">
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> সহজ, দ্রুত ও ক্লিন ইউজার ইন্টারফেস</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> ইনস্ট্যান্ট পুশ ও এসএমএস নোটিফিকেশন</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> ওয়েব ও মোবাইলে লাইভ অটোমেটিক ডেটা সিঙ্ক</li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.app.pt1">সহজ, দ্রুত ও ক্লিন ইউজার ইন্টারফেস</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.app.pt2">ইনস্ট্যান্ট পুশ ও এসএমএস নোটিফিকেশন</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.app.pt3">ওয়েব ও মোবাইলে লাইভ অটোমেটিক ডেটা সিঙ্ক</span></li>
             </ul>
           </div>
-          <div class="app-phone-stack reveal" aria-label="Rinshiri অ্যাপের স্ক্রিনশট">
+          <div class="app-phone-stack reveal" aria-label="Rinshiri অ্যাপের স্ক্রিনশট" data-i18n-aria="detail.app.stackAria">
             <figure class="app-phone app-phone-left">
-              <img src="images/app/rinshiri-2.webp" alt="Rinshiri স্ক্রিন ২" width="540" height="1170" loading="lazy" decoding="async" />
+              <img src="images/app/rinshiri-2.webp" alt="Rinshiri স্ক্রিন ২" data-i18n-alt="detail.app.screen2" width="540" height="1170" loading="lazy" decoding="async" />
             </figure>
             <figure class="app-phone app-phone-center">
-              <img src="images/app/rinshiri-1.webp" alt="Rinshiri স্ক্রিন ১" width="540" height="1170" loading="lazy" decoding="async" />
+              <img src="images/app/rinshiri-1.webp" alt="Rinshiri স্ক্রিন ১" data-i18n-alt="detail.app.screen1" width="540" height="1170" loading="lazy" decoding="async" />
             </figure>
             <figure class="app-phone app-phone-right">
-              <img src="images/app/rinshiri-3.webp" alt="Rinshiri স্ক্রিন ৩" width="540" height="1170" loading="lazy" decoding="async" />
+              <img src="images/app/rinshiri-3.webp" alt="Rinshiri স্ক্রিন ৩" data-i18n-alt="detail.app.screen3" width="540" height="1170" loading="lazy" decoding="async" />
             </figure>
           </div>
         </div>
@@ -318,38 +357,38 @@
       <section class="page-section alt" id="demo">
         <div class="container demo-wrapper">
           <div class="reveal">
-            <span class="section-subtitle">ফ্রি ট্রায়াল ও ডেমো</span>
-            <h2 class="section-title">Rinshiri এর লাইভ ডেমো দেখতে চান?</h2>
-            <p class="section-desc">
+            <span class="section-subtitle" data-i18n="detail.demo.subtitle">ফ্রি ট্রায়াল ও ডেমো</span>
+            <h2 class="section-title" data-i18n="rinshiri.demo.title">Rinshiri এর লাইভ ডেমো দেখতে চান?</h2>
+            <p class="section-desc" data-i18n="detail.demo.desc">
               আপনার প্রতিষ্ঠানের প্রয়োজন অনুযায়ী কীভাবে সফটওয়্যারটি সাহায্য করবে তা সরাসরি দেখতে ডেমো বুক করুন। আমাদের টেকনিক্যাল টিম ৩০ মিনিটের মধ্যে ডেমো এক্সেস নিশ্চিত করবে।
             </p>
             <ul class="demo-points">
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> বিনামূল্যে লাইভ গাইড ও ডেমো ক্রেডেনশিয়াল</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> আপনার প্রতিষ্ঠানের কাজের ধরণ অনুযায়ী কাস্টমাইজেশন প্ল্যান</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> ডেপ্লয়মেন্ট ও ট্রেইনিং সাপোর্ট</li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.demo.pt1">বিনামূল্যে লাইভ গাইড ও ডেমো ক্রেডেনশিয়াল</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.demo.pt2">আপনার প্রতিষ্ঠানের কাজের ধরণ অনুযায়ী কাস্টমাইজেশন প্ল্যান</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.demo.pt3">ডেপ্লয়মেন্ট ও ট্রেইনিং সাপোর্ট</span></li>
             </ul>
             <a href="tel:+8801763108284" class="contact-info-card">
               <div class="contact-icon phone"><i class="fas fa-phone-alt" aria-hidden="true"></i></div>
               <div>
-                <h4>সরাসরি কল করুন</h4>
+                <h4 data-i18n="detail.demo.callTitle">সরাসরি কল করুন</h4>
                 <span>+880 1763 108284</span>
               </div>
             </a>
           </div>
 
           <form class="contact-form glass-card reveal" data-form="project">
-            <h3 style="margin-bottom: 1.5rem">ডেমো রিকোয়েস্ট পাঠান</h3>
+            <h3 style="margin-bottom: 1.5rem" data-i18n="detail.demo.formTitle">ডেমো রিকোয়েস্ট পাঠান</h3>
             <input type="hidden" name="project" value="Rinshiri" />
-            <label for="demoName" class="sr-only">আপনার নাম</label>
-            <input type="text" id="demoName" name="name" placeholder="আপনার নাম *" autocomplete="name" required />
-            <label for="demoEmail" class="sr-only">আপনার ইমেল</label>
-            <input type="email" id="demoEmail" name="email" placeholder="আপনার ইমেল *" autocomplete="email" required />
-            <label for="demoMobile" class="sr-only">ফোন নম্বর</label>
-            <input type="tel" id="demoMobile" name="mobile" placeholder="ফোন নম্বর *" autocomplete="tel" inputmode="tel" required />
-            <label for="demoMessage" class="sr-only">প্রতিষ্ঠান ও প্রয়োজন সম্পর্কে লিখুন</label>
-            <textarea id="demoMessage" name="message" rows="4" placeholder="আপনার প্রতিষ্ঠানের নাম ও প্রয়োজন সম্পর্কে লিখুন..." required></textarea>
+            <label for="demoName" class="sr-only" data-i18n="detail.demo.nameLbl">আপনার নাম</label>
+            <input type="text" id="demoName" name="name" placeholder="আপনার নাম *" data-i18n-placeholder="detail.demo.namePh" autocomplete="name" required />
+            <label for="demoEmail" class="sr-only" data-i18n="detail.demo.emailLbl">আপনার ইমেল</label>
+            <input type="email" id="demoEmail" name="email" placeholder="আপনার ইমেল *" data-i18n-placeholder="detail.demo.emailPh" autocomplete="email" required />
+            <label for="demoMobile" class="sr-only" data-i18n="detail.demo.mobileLbl">ফোন নম্বর</label>
+            <input type="tel" id="demoMobile" name="mobile" placeholder="ফোন নম্বর *" data-i18n-placeholder="detail.demo.mobilePh" autocomplete="tel" inputmode="tel" required />
+            <label for="demoMessage" class="sr-only" data-i18n="detail.demo.msgLbl">প্রতিষ্ঠান ও প্রয়োজন সম্পর্কে লিখুন</label>
+            <textarea id="demoMessage" name="message" rows="4" placeholder="আপনার প্রতিষ্ঠানের নাম ও প্রয়োজন সম্পর্কে লিখুন..." data-i18n-placeholder="detail.demo.msgPh" required></textarea>
             <button type="submit" class="btn btn-primary form-submit">
-              ডেমো রিকোয়েস্ট পাঠান <i class="fas fa-paper-plane" aria-hidden="true"></i>
+              <span data-i18n="detail.demo.submit">ডেমো রিকোয়েস্ট পাঠান</span> <i class="fas fa-paper-plane" aria-hidden="true"></i>
             </button>
           </form>
         </div>
@@ -359,56 +398,56 @@
       <section class="page-section" id="product-faq">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-subtitle">সচরাচর জিজ্ঞাসা</span>
-            <h2 class="section-title">Rinshiri সম্পর্কে সাধারণ প্রশ্নোত্তর</h2>
+            <span class="section-subtitle" data-i18n="detail.faq.subtitle">সচরাচর জিজ্ঞাসা</span>
+            <h2 class="section-title" data-i18n="rinshiri.faq.title">Rinshiri সম্পর্কে সাধারণ প্রশ্নোত্তর</h2>
           </div>
           <div class="faq-grid reveal">
             
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-1">
-                  <span>মাঠকর্মী গ্রামে বা প্রত্যন্ত অঞ্চলে ইন্টারনেট ছাড়া কি কালেকশন করতে পারবে?</span>
+                  <span data-i18n="rinshiri.faq.q1">মাঠকর্মী গ্রামে বা প্রত্যন্ত অঞ্চলে ইন্টারনেট ছাড়া কি কালেকশন করতে পারবে?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-1">
-                <p>হ্যাঁ! Rinshiri ফিল্ড অ্যাপ অফলাইনে চলে। নেট না থাকলেও কালেকশন এন্ট্রি করা যায় এবং নেট পাওয়ার সাথে সাথে স্বয়ংক্রিয়ভাবে সিঙ্ক হয়ে যায়।</p>
+                <p data-i18n="rinshiri.faq.a1">হ্যাঁ! Rinshiri ফিল্ড অ্যাপ অফলাইনে চলে। নেট না থাকলেও কালেকশন এন্ট্রি করা যায় এবং নেট পাওয়ার সাথে সাথে স্বয়ংক্রিয়ভাবে সিঙ্ক হয়ে যায়।</p>
               </div>
             </div>
 
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-2">
-                  <span>সদস্যরা কি কিস্তি জমা দেওয়ার সাথে সাথে প্রমাণ পাবে?</span>
+                  <span data-i18n="rinshiri.faq.q2">সদস্যরা কি কিস্তি জমা দেওয়ার সাথে সাথে প্রমাণ পাবে?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-2">
-                <p>অবশ্যই। কিস্তি জমার সাথে সাথেই সদস্যের মোবাইলে বাংলা এসএমএস রিসিট চলে যায় এবং চাইলে পোর্টেবল ব্লুটুথ প্রিন্টারে স্লিপ প্রিন্ট করে দেওয়া যায়।</p>
+                <p data-i18n="rinshiri.faq.a2">অবশ্যই। কিস্তি জমার সাথে সাথেই সদস্যের মোবাইলে বাংলা এসএমএস রিসিট চলে যায় এবং চাইলে পোর্টেবল ব্লুটুথ প্রিন্টারে স্লিপ প্রিন্ট করে দেওয়া যায়।</p>
               </div>
             </div>
 
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-3">
-                  <span>সমিতির বিভিন্ন ডিপিএস ও এফডিআর স্কিম কি কনফিগার করা যাবে?</span>
+                  <span data-i18n="rinshiri.faq.q3">সমিতির বিভিন্ন ডিপিএস ও এফডিআর স্কিম কি কনফিগার করা যাবে?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-3">
-                <p>হ্যাঁ, আপনার সমিতির নিয়ম অনুযায়ী সুদের হার, মেয়াদ ও কিস্তির পরিমাণ সম্পূর্ণ স্বাধীনভাবে সেট করতে পারবেন।</p>
+                <p data-i18n="rinshiri.faq.a3">হ্যাঁ, আপনার সমিতির নিয়ম অনুযায়ী সুদের হার, মেয়াদ ও কিস্তির পরিমাণ সম্পূর্ণ স্বাধীনভাবে সেট করতে পারবেন।</p>
               </div>
             </div>
 
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-4">
-                  <span>আমাদের পুরাতন খাতার হিসাব কি সফটওয়্যারে তোলা সম্ভব?</span>
+                  <span data-i18n="rinshiri.faq.q4">আমাদের পুরাতন খাতার হিসাব কি সফটওয়্যারে তোলা সম্ভব?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-4">
-                <p>হ্যাঁ, এক্সেল ইমপোর্টের মাধ্যমে বর্তমান সকল সদস্যের সঞ্চয় ও ঋণের বর্তমান স্থিতি এক দিনেই সিস্টেমে আপলোড করা যায়।</p>
+                <p data-i18n="rinshiri.faq.a4">হ্যাঁ, এক্সেল ইমপোর্টের মাধ্যমে বর্তমান সকল সদস্যের সঞ্চয় ও ঋণের বর্তমান স্থিতি এক দিনেই সিস্টেমে আপলোড করা যায়।</p>
               </div>
             </div>
           </div>
@@ -419,8 +458,8 @@
       <section class="page-section alt">
         <div class="container">
           <div class="section-header reveal" style="margin-bottom: 3rem">
-            <span class="section-subtitle">আরও সমাধান</span>
-            <h2 class="section-title">আমাদের অন্যান্য ক্লাউড সফটওয়্যার</h2>
+            <span class="section-subtitle" data-i18n="detail.other.subtitle">আরও সমাধান</span>
+            <h2 class="section-title" data-i18n="detail.other.title">আমাদের অন্যান্য ক্লাউড সফটওয়্যার</h2>
           </div>
           <div class="related-grid">
             
@@ -431,7 +470,7 @@
 
             <a href="hr-payroll.html" class="related-card">
               <img src="logos/hrpayroll.webp" alt="" width="48" height="48" loading="lazy" decoding="async" />
-              <span>HR & পেরোল</span>
+              <span data-i18n="common.footer.hr">HR &amp; পেরোল</span>
             </a>
 
             <a href="dr-hour.html" class="related-card">
@@ -453,11 +492,11 @@
       <div class="container">
         <div class="footer-top">
           <div class="footer-brand">
-            <a href="./" class="logo" aria-label="Next Xen IT - হোম">
+            <a href="./" class="logo" aria-label="Next Xen IT - হোম" data-i18n-aria="common.nav.logoAria">
               <img src="images/brand/logo.webp" alt="" class="brand-logo" width="51" height="34" loading="lazy" />
               <span class="text-gradient">Next Xen IT</span>
             </a>
-            <p class="footer-desc">
+            <p class="footer-desc" data-i18n="common.footer.desc">
               আমরা আধুনিক প্রযুক্তির মাধ্যমে আপনার ব্যবসার ডিজিটাল রূপান্তর এবং দীর্ঘমেয়াদী সফলতা নিশ্চিত করি। বিশ্বাস ও আস্থার সাথে আমরা আছি আপনার পাশে।
             </p>
             <div class="social-links">
@@ -469,72 +508,73 @@
           </div>
 
           <div class="footer-col">
-            <h4>দ্রুত লিঙ্ক</h4>
+            <h4 data-i18n="common.footer.quickLinks">দ্রুত লিঙ্ক</h4>
             <ul class="footer-list">
-              <li><a href="./#home" class="footer-link">হোম পেজ</a></li>
-              <li><a href="./#services" class="footer-link">আমাদের সেবা</a></li>
-              <li><a href="./#about" class="footer-link">আমাদের সম্পর্কে</a></li>
-              <li><a href="./#affiliate" class="footer-link">অ্যাফিলিয়েট প্রোগ্রাম</a></li>
-              <li><a href="./#contact" class="footer-link">যোগাযোগ</a></li>
+              <li><a href="./#home" class="footer-link" data-i18n="common.footer.homePage">হোম পেজ</a></li>
+              <li><a href="./#services" class="footer-link" data-i18n="common.footer.ourServices">আমাদের সেবা</a></li>
+              <li><a href="./#about" class="footer-link" data-i18n="common.footer.aboutUs">আমাদের সম্পর্কে</a></li>
+              <li><a href="./#affiliate" class="footer-link" data-i18n="common.footer.affiliateProgram">অ্যাফিলিয়েট প্রোগ্রাম</a></li>
+              <li><a href="./#contact" class="footer-link" data-i18n="common.footer.contact">যোগাযোগ</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h4>সেবাসমূহ</h4>
+            <h4 data-i18n="common.footer.servicesTitle">সেবাসমূহ</h4>
             <ul class="footer-list">
-              <li><a href="hr-payroll.html" class="footer-link">HR ও পেরোল</a></li>
-              <li><a href="dr-hour.html" class="footer-link">Dr Hour (স্মার্ট ক্লিনিক)</a></li>
-              <li><a href="dinepos.html" class="footer-link">DinePOS (রেস্টুরেন্ট POS)</a></li>
-              <li><a href="edusync.html" class="footer-link">EduSync (এডুকেশন ERP)</a></li>
-              <li><a href="rinshiri.html" class="footer-link">Rinshiri (ক্ষুদ্রঋণ ERP)</a></li>
+              <li><a href="hr-payroll.html" class="footer-link" data-i18n="common.footer.hr">HR ও পেরোল</a></li>
+              <li><a href="dr-hour.html" class="footer-link" data-i18n="common.footer.drHourClinic">Dr Hour (স্মার্ট ক্লিনিক)</a></li>
+              <li><a href="dinepos.html" class="footer-link" data-i18n="common.footer.dinepos">DinePOS (রেস্টুরেন্ট POS)</a></li>
+              <li><a href="edusync.html" class="footer-link" data-i18n="common.footer.edusyncErp">EduSync (এডুকেশন ERP)</a></li>
+              <li><a href="rinshiri.html" class="footer-link" data-i18n="common.footer.rinshiri">Rinshiri (ক্ষুদ্রঋণ ERP)</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h4>যোগাযোগ</h4>
+            <h4 data-i18n="common.footer.contact">যোগাযোগ</h4>
             <ul class="footer-list">
               <li><a href="tel:+8801763108284" class="footer-link"><i class="fas fa-phone-alt" aria-hidden="true"></i> +880 1763 108284</a></li>
               <li><a href="mailto:contact@nextxenit.com" class="footer-link"><i class="fas fa-envelope" aria-hidden="true"></i> contact@nextxenit.com</a></li>
-              <li><a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="footer-link"><i class="fab fa-whatsapp" aria-hidden="true"></i> হোয়াটসঅ্যাপ</a></li>
-              <li><span class="footer-link"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ঢাকা, বাংলাদেশ</span></li>
+              <li><a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="footer-link"><i class="fab fa-whatsapp" aria-hidden="true"></i> <span data-i18n="common.footer.whatsapp">হোয়াটসঅ্যাপ</span></a></li>
+              <li><span class="footer-link"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> <span data-i18n="common.footer.location">ঢাকা, বাংলাদেশ</span></span></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
           <div class="footer-copyright">
-            &copy; <span id="currentYear">২০২৬</span> <b>Next Xen IT</b> | সর্বস্বত্ব সংরক্ষিত
+            &copy; <span id="currentYear">২০২৬</span> <b>Next Xen IT</b> | <span data-i18n="common.footer.rights">সর্বস্বত্ব সংরক্ষিত</span>
           </div>
           <div class="footer-legal-links">
-            <a href="privacy-policy.html" class="footer-legal-link">গোপনীয়তা নীতি</a>
-            <a href="terms-of-use.html" class="footer-legal-link">ব্যবহারের শর্তাবলী</a>
-            <a href="refund-policy.html" class="footer-legal-link">রিফান্ড পলিসি</a>
-            <a href="cookie-policy.html" class="footer-legal-link">কুকি পলিসি</a>
+            <a href="privacy-policy.html" class="footer-legal-link" data-i18n="common.footer.privacy">গোপনীয়তা নীতি</a>
+            <a href="terms-of-use.html" class="footer-legal-link" data-i18n="common.footer.terms">ব্যবহারের শর্তাবলী</a>
+            <a href="refund-policy.html" class="footer-legal-link" data-i18n="common.footer.refund">রিফান্ড পলিসি</a>
+            <a href="cookie-policy.html" class="footer-legal-link" data-i18n="common.footer.cookie">কুকি পলিসি</a>
           </div>
         </div>
       </div>
     </footer>
 
-    <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="whatsapp-float" aria-label="হোয়াটসঅ্যাপে মেসেজ পাঠান">
+    <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="whatsapp-float" aria-label="হোয়াটসঅ্যাপে মেসেজ পাঠান" data-i18n-aria="common.float.whatsappAria">
       <i class="fab fa-whatsapp" aria-hidden="true"></i>
     </a>
-    <button id="backToTop" class="back-to-top" type="button" aria-label="উপরে যান">
+    <button id="backToTop" class="back-to-top" type="button" aria-label="উপরে যান" data-i18n-aria="common.float.backToTopAria">
       <i class="fas fa-arrow-up" aria-hidden="true"></i>
     </button>
 
     <!-- Floating Conversion Marketing Dock -->
-    <div id="floatingDock" class="floating-conversion-dock" aria-label="দ্রুত যোগাযোগ ও ডেমো">
-      <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="dock-btn whatsapp" aria-label="হোয়াটসঅ্যাপে চ্যাট করুন">
-        <i class="fab fa-whatsapp"></i> <span>হোয়াটসঅ্যাপ</span>
+    <div id="floatingDock" class="floating-conversion-dock" aria-label="দ্রুত যোগাযোগ ও ডেমো" data-i18n-aria="common.dock.aria">
+      <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="dock-btn whatsapp" aria-label="হোয়াটসঅ্যাপে চ্যাট করুন" data-i18n-aria="common.dock.whatsappAria">
+        <i class="fab fa-whatsapp"></i> <span data-i18n="common.dock.whatsapp">হোয়াটসঅ্যাপ</span>
       </a>
-      <a href="#demo" class="dock-btn demo" aria-label="ফ্রি ডেমো বুক করুন">
-        <i class="fas fa-rocket"></i> <span>ফ্রি ডেমো</span>
+      <a href="#demo" class="dock-btn demo" aria-label="ফ্রি ডেমো বুক করুন" data-i18n-aria="common.dock.demoAria">
+        <i class="fas fa-rocket"></i> <span data-i18n="common.dock.demo">ফ্রি ডেমো</span>
       </a>
-      <a href="tel:+8801763108284" class="dock-btn call" aria-label="সরাসরি কল করুন">
-        <i class="fas fa-phone-alt"></i> <span>কল করুন</span>
+      <a href="tel:+8801763108284" class="dock-btn call" aria-label="সরাসরি কল করুন" data-i18n-aria="common.dock.callAria">
+        <i class="fas fa-phone-alt"></i> <span data-i18n="common.dock.call">কল করুন</span>
       </a>
     </div>
 
+    <script src="js/i18n.js" defer></script>
     <script src="js/script.js" defer></script>
   </body>
 </html>

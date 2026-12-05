@@ -21,6 +21,41 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qLang = params.get("lang");
+          if (qLang === "en" || qLang === "bn") localStorage.setItem("lang", qLang);
+          var saved = localStorage.getItem("lang");
+          var geoLang = null;
+          try {
+            var cached = JSON.parse(localStorage.getItem("nx_geo_cache") || "null");
+            if (cached && Date.now() - cached.ts < 86400000 && (cached.lang === "en" || cached.lang === "bn")) {
+              geoLang = cached.lang;
+            }
+          } catch (e) {}
+          var lang = saved === "en" || saved === "bn" ? saved : geoLang;
+          if (!lang) {
+            var tz = "";
+            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+            var navLangs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+            var hasBn = false;
+            for (var i = 0; i < navLangs.length; i++) {
+              if (String(navLangs[i]).toLowerCase().indexOf("bn") === 0) { hasBn = true; break; }
+            }
+            lang = tz === "Asia/Dhaka" || hasBn ? "bn" : "en";
+          }
+          document.documentElement.setAttribute("data-lang", lang);
+          document.documentElement.setAttribute("lang", lang);
+          window.__NX_LANG__ = lang;
+          if (lang === "en") {
+            document.documentElement.classList.add("i18n-pending");
+            setTimeout(function () { document.documentElement.classList.remove("i18n-pending"); }, 500);
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Icons & PWA -->
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -101,33 +136,37 @@
       }
     </script>
   </head>
-  <body>
+  <body data-page="edusync">
     <!-- Skip to main content -->
-    <a href="#main" class="skip-to-content">মূল বিষয়বস্তুতে যান</a>
+    <a href="#main" class="skip-to-content" data-i18n="common.skip">মূল বিষয়বস্তুতে যান</a>
 
     <!-- NAVBAR -->
-    <nav class="navbar" id="navbar" aria-label="প্রধান নেভিগেশন">
+    <nav class="navbar" id="navbar" aria-label="প্রধান নেভিগেশন" data-i18n-aria="common.nav.aria">
       <div class="nav-container">
-        <a href="./" class="logo" aria-label="Next Xen IT - হোম">
-          <img src="images/brand/logo.webp" alt="Next Xen IT লোগো" class="brand-logo" width="51" height="34" fetchpriority="high" />
+        <a href="./" class="logo" aria-label="Next Xen IT - হোম" data-i18n-aria="common.nav.logoAria">
+          <img src="images/brand/logo.webp" alt="Next Xen IT লোগো" data-i18n-alt="common.nav.logoAlt" class="brand-logo" width="51" height="34" fetchpriority="high" />
           <span class="text-gradient">Next Xen IT</span>
         </a>
 
-        <button class="mobile-toggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="navLinks">
+        <button class="mobile-toggle" type="button" aria-label="মেনু খুলুন" data-i18n-aria="common.nav.menuOpen" aria-expanded="false" aria-controls="navLinks">
           <span class="bar"></span>
           <span class="bar"></span>
           <span class="bar"></span>
         </button>
 
         <ul class="nav-links" id="navLinks">
-          <li><a href="./#home" class="nav-link">হোম</a></li>
-          <li><a href="./#playground" class="nav-link">SaaS প্ল্যাটফর্ম</a></li>
-          <li><a href="./#services" class="nav-link">সেবা</a></li>
-          <li><a href="./#calculator" class="nav-link">ক্যালকুলেটর</a></li>
-          <li><a href="./#about" class="nav-link">আমাদের সম্পর্কে</a></li>
-          <li><a href="./#contact" class="btn btn-primary nav-cta">যোগাযোগ</a></li>
-          <li>
-            <button class="theme-toggle" type="button" aria-label="থিম পরিবর্তন করুন">
+          <li><a href="./#home" class="nav-link" data-i18n="common.nav.home">হোম</a></li>
+          <li><a href="./#playground" class="nav-link" data-i18n="common.nav.saas">SaaS প্ল্যাটফর্ম</a></li>
+          <li><a href="./#services" class="nav-link" data-i18n="common.nav.services">সেবা</a></li>
+          <li><a href="./#calculator" class="nav-link" data-i18n="common.nav.calculator">ক্যালকুলেটর</a></li>
+          <li><a href="./#about" class="nav-link" data-i18n="common.nav.about">আমাদের সম্পর্কে</a></li>
+          <li><a href="./#contact" class="btn btn-primary nav-cta" data-i18n="common.nav.contact">যোগাযোগ</a></li>
+          <li class="nav-controls">
+            <button class="lang-toggle" type="button" aria-label="ভাষা পরিবর্তন করুন (বাংলা / English)" data-i18n-aria="common.nav.langAria">
+              <span class="lang-opt active" data-lang-opt="bn">বাং</span>
+              <span class="lang-opt" data-lang-opt="en">EN</span>
+            </button>
+            <button class="theme-toggle" type="button" aria-label="থিম পরিবর্তন করুন" data-i18n-aria="common.nav.themeAria">
               <i class="fas fa-moon" aria-hidden="true"></i>
             </button>
           </li>
@@ -141,8 +180,8 @@
         <div class="container">
           <nav aria-label="Breadcrumb">
             <ol class="breadcrumb" style="justify-content: flex-start; margin-bottom: 1.5rem;">
-              <li><a href="./">হোম</a></li>
-              <li><a href="./#services">সেবাসমূহ</a></li>
+              <li><a href="./" data-i18n="detail.breadcrumb.home">হোম</a></li>
+              <li><a href="./#services" data-i18n="detail.breadcrumb.services">সেবাসমূহ</a></li>
               <li aria-current="page">EduSync</li>
             </ol>
           </nav>
@@ -152,37 +191,37 @@
             <div class="detail-hero-content reveal">
               <div class="detail-badge-pill">
                 <span class="live-pulse-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px rgba(16,185,129,0.7);"></span>
-                <span>লাইভ ক্লাউড ERP • v2.4 প্রোডাকশন রেডি</span>
+                <span data-i18n="detail.badge.live">লাইভ ক্লাউড ERP • v2.4 প্রোডাকশন রেডি</span>
               </div>
-              <h1 class="detail-hero-title">EduSync - আধুনিক শিক্ষা প্রতিষ্ঠান পরিচালনায় সমন্বিত ক্লাউড ERP</h1>
-              <p class="detail-hero-desc">ভর্তি কার্যক্রম থেকে শুরু করে মাসিক ফি কালেকশন, এটেন্ডেন্স, এক্সাম রেজাল্ট ও স্বয়ংক্রিয় এসএমএস এলার্ট — স্কুল, কলেজ ও মাদ্রাসার সার্বিক ব্যবস্থাপনার কমপ্লিট সল্যুশন।</p>
+              <h1 class="detail-hero-title" data-i18n="edusync.hero.title">EduSync - আধুনিক শিক্ষা প্রতিষ্ঠান পরিচালনায় সমন্বিত ক্লাউড ERP</h1>
+              <p class="detail-hero-desc" data-i18n="edusync.hero.desc">ভর্তি কার্যক্রম থেকে শুরু করে মাসিক ফি কালেকশন, এটেন্ডেন্স, এক্সাম রেজাল্ট ও স্বয়ংক্রিয় এসএমএস এলার্ট — স্কুল, কলেজ ও মাদ্রাসার সার্বিক ব্যবস্থাপনার কমপ্লিট সল্যুশন।</p>
 
               <!-- Key Metrics -->
               <div class="detail-stat-row">
                 <div class="detail-stat-box">
-                  <h4>৮৫%</h4>
-                  <span>প্রশাসনিক সময় সাশ্রয়</span>
+                  <h4 data-i18n="edusync.stat1.val">৮৫%</h4>
+                  <span data-i18n="edusync.stat1.lbl">প্রশাসনিক সময় সাশ্রয়</span>
                 </div>
                 <div class="detail-stat-box">
-                  <h4>১০০%</h4>
-                  <span>ডিজিটাল ফি ট্র্যাকিং</span>
+                  <h4 data-i18n="edusync.stat2.val">১০০%</h4>
+                  <span data-i18n="edusync.stat2.lbl">ডিজিটাল ফি ট্র্যাকিং</span>
                 </div>
                 <div class="detail-stat-box">
-                  <h4>২৪/৭</h4>
-                  <span>ক্লাউড অটোমেশন</span>
+                  <h4 data-i18n="edusync.stat3.val">২৪/৭</h4>
+                  <span data-i18n="edusync.stat3.lbl">ক্লাউড অটোমেশন</span>
                 </div>
               </div>
 
               <!-- Action CTAs -->
               <div class="detail-cta-row">
                 <a href="https://edusync.nextxenit.com" target="_blank" rel="noopener" class="btn btn-primary">
-                  লাইভ ডেমো এক্সপ্লোর করুন <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                  <span data-i18n="detail.cta.liveDemo">লাইভ ডেমো এক্সপ্লোর করুন</span> <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </a>
                 <a href="#demo" class="btn btn-outline">
-                  ফ্রি ট্রায়াল নিন <i class="fas fa-rocket" aria-hidden="true"></i>
+                  <span data-i18n="detail.cta.freeTrial">ফ্রি ট্রায়াল নিন</span> <i class="fas fa-rocket" aria-hidden="true"></i>
                 </a>
                 <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="btn" style="background: rgba(37, 211, 102, 0.1); color: #16a34a; border: 1px solid rgba(37, 211, 102, 0.3);">
-                  <i class="fab fa-whatsapp" aria-hidden="true"></i> হোয়াটসঅ্যাপ
+                  <i class="fab fa-whatsapp" aria-hidden="true"></i> <span data-i18n="detail.cta.whatsapp">হোয়াটসঅ্যাপ</span>
                 </a>
               </div>
             </div>
@@ -205,82 +244,82 @@
       <section class="page-section" id="features">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-subtitle">কেন বেছে নেবেন EduSync?</span>
-            <h2 class="section-title">আধুনিক ব্যবসায়িক ব্যবস্থাপনার পূর্ণাঙ্গ মডিউল</h2>
-            <p class="section-desc">প্রতিটি ফিচার আপনার প্রতিষ্ঠানের সময় ও খরচ বাঁচিয়ে শতভাগ কাজের স্বচ্ছতা নিশ্চিত করতে তৈরি।</p>
+            <span class="section-subtitle" data-i18n="edusync.features.subtitle">কেন বেছে নেবেন EduSync?</span>
+            <h2 class="section-title" data-i18n="detail.features.title">আধুনিক ব্যবসায়িক ব্যবস্থাপনার পূর্ণাঙ্গ মডিউল</h2>
+            <p class="section-desc" data-i18n="detail.features.desc">প্রতিটি ফিচার আপনার প্রতিষ্ঠানের সময় ও খরচ বাঁচিয়ে শতভাগ কাজের স্বচ্ছতা নিশ্চিত করতে তৈরি।</p>
           </div>
 
           <div class="detail-bento-grid">
             
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">কোর পোর্টাল</span>
+              <span class="detail-card-badge" data-i18n="edusync.f1.badge">কোর পোর্টাল</span>
               <div class="detail-card-visual">
-                <img src="images/features/edusync-icon-portal.svg" alt="ডিজিটাল স্টুডেন্ট ও প্যারেন্ট পোর্টাল" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/edusync-icon-portal.svg" alt="ডিজিটাল স্টুডেন্ট ও প্যারেন্ট পোর্টাল" data-i18n-alt="edusync.f1.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>ডিজিটাল স্টুডেন্ট ও প্যারেন্ট পোর্টাল</h3>
-              <p>শিক্ষার্থীরা তাদের রুটিন ও পরীক্ষার ফলাফল দেখতে পারবে এবং অভিভাবকরা যেকোনো স্থান থেকে ফি পরিশোধ ও প্রগ্রেস ট্র্যাক করতে পারবেন।</p>
+              <h3 data-i18n="edusync.f1.title">ডিজিটাল স্টুডেন্ট ও প্যারেন্ট পোর্টাল</h3>
+              <p data-i18n="edusync.f1.desc">শিক্ষার্থীরা তাদের রুটিন ও পরীক্ষার ফলাফল দেখতে পারবে এবং অভিভাবকরা যেকোনো স্থান থেকে ফি পরিশোধ ও প্রগ্রেস ট্র্যাক করতে পারবেন।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>বিকাশ ও নগদ ইন্টিগ্রেটেড ফি পেমেন্ট</span></li><li><i class="fas fa-circle-check"></i> <span>একাধিক সন্তানের তথ্য এক প্যারেন্ট একাউন্টে</span></li><li><i class="fas fa-circle-check"></i> <span>অনলাইন হোমওয়ার্ক ও নোটিশবোর্ড</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f1.c1">বিকাশ ও নগদ ইন্টিগ্রেটেড ফি পেমেন্ট</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f1.c2">একাধিক সন্তানের তথ্য এক প্যারেন্ট একাউন্টে</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f1.c3">অনলাইন হোমওয়ার্ক ও নোটিশবোর্ড</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">অটোমেশন</span>
+              <span class="detail-card-badge" data-i18n="edusync.f2.badge">অটোমেশন</span>
               <div class="detail-card-visual">
-                <img src="images/features/edusync-icon-attendance.svg" alt="স্মার্ট এটেন্ডেন্স ও স্বয়ংক্রিয় SMS" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/edusync-icon-attendance.svg" alt="স্মার্ট এটেন্ডেন্স ও স্বয়ংক্রিয় SMS" data-i18n-alt="edusync.f2.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>স্মার্ট এটেন্ডেন্স ও স্বয়ংক্রিয় SMS</h3>
-              <p>বায়োমেট্রিক ডিভাইস বা অ্যাপ থেকে সরাসরি হাজিরা রেকর্ড হয় এবং শিক্ষার্থী অনুপস্থিত থাকলে তাৎক্ষণিক অভিভাবকের মোবাইলে অ্যালার্ট যায়।</p>
+              <h3 data-i18n="edusync.f2.title">স্মার্ট এটেন্ডেন্স ও স্বয়ংক্রিয় SMS</h3>
+              <p data-i18n="edusync.f2.desc">বায়োমেট্রিক ডিভাইস বা অ্যাপ থেকে সরাসরি হাজিরা রেকর্ড হয় এবং শিক্ষার্থী অনুপস্থিত থাকলে তাৎক্ষণিক অভিভাবকের মোবাইলে অ্যালার্ট যায়।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>বায়োমেট্রিক পাঞ্চ মেশিনের সাথে রিয়েলটাইম সিঙ্ক</span></li><li><i class="fas fa-circle-check"></i> <span>মাসিক হাজিরা শতকরা হিসাব ও প্রগ্রেস রিপোর্ট</span></li><li><i class="fas fa-circle-check"></i> <span>স্বয়ংক্রিয় বাংলা এসএমএস গেটওয়ে</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f2.c1">বায়োমেট্রিক পাঞ্চ মেশিনের সাথে রিয়েলটাইম সিঙ্ক</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f2.c2">মাসিক হাজিরা শতকরা হিসাব ও প্রগ্রেস রিপোর্ট</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f2.c3">স্বয়ংক্রিয় বাংলা এসএমএস গেটওয়ে</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">একাডেমিক</span>
+              <span class="detail-card-badge" data-i18n="edusync.f3.badge">একাডেমিক</span>
               <div class="detail-card-visual">
-                <img src="images/features/edusync-icon-reportcard.svg" alt="পরীক্ষা ও অটোমেটেড গ্রেডিং রেজাল্ট শিট" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/edusync-icon-reportcard.svg" alt="পরীক্ষা ও অটোমেটেড গ্রেডিং রেজাল্ট শিট" data-i18n-alt="edusync.f3.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>পরীক্ষা ও অটোমেটেড গ্রেডিং রেজাল্ট শিট</h3>
-              <p>বিষয়ভিত্তিক মার্কস ইনপুট দিলে সিস্টেম স্বয়ংক্রিয়ভাবে জিপিএ, গ্রেড ও মেরিট পজিশন ক্যালকুলেট করে প্রফেশনাল মার্কশিট তৈরি করে।</p>
+              <h3 data-i18n="edusync.f3.title">পরীক্ষা ও অটোমেটেড গ্রেডিং রেজাল্ট শিট</h3>
+              <p data-i18n="edusync.f3.desc">বিষয়ভিত্তিক মার্কস ইনপুট দিলে সিস্টেম স্বয়ংক্রিয়ভাবে জিপিএ, গ্রেড ও মেরিট পজিশন ক্যালকুলেট করে প্রফেশনাল মার্কশিট তৈরি করে।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>১-ক্লিকে প্রতিটি ক্লাসের গ্রেড শিট জেনারেশন</span></li><li><i class="fas fa-circle-check"></i> <span>ট্যাবলো ও প্রগ্রেস রিপোর্ট প্রিন্টিং</span></li><li><i class="fas fa-circle-check"></i> <span>মেধা তালিকা ও সাবজেক্ট-ওয়াইজ এনালাইসিস</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f3.c1">১-ক্লিকে প্রতিটি ক্লাসের গ্রেড শিট জেনারেশন</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f3.c2">ট্যাবলো ও প্রগ্রেস রিপোর্ট প্রিন্টিং</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f3.c3">মেধা তালিকা ও সাবজেক্ট-ওয়াইজ এনালাইসিস</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">ফাইন্যান্স</span>
+              <span class="detail-card-badge" data-i18n="edusync.f4.badge">ফাইন্যান্স</span>
               <div class="detail-card-visual">
-                <img src="images/features/edusync-icon-fees.svg" alt="স্মার্ট ফি কালেকশন ও একাউন্টিং" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/edusync-icon-fees.svg" alt="স্মার্ট ফি কালেকশন ও একাউন্টিং" data-i18n-alt="edusync.f4.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>স্মার্ট ফি কালেকশন ও একাউন্টিং</h3>
-              <p>বকেয়া ফি স্বয়ংক্রিয়ভাবে নোটিফাই করে এবং ভাউচার, ক্যাশবই ও মাসিক আয়-ব্যয়ের অডিট-রেডি হিসাব নিশ্চিত করে।</p>
+              <h3 data-i18n="edusync.f4.title">স্মার্ট ফি কালেকশন ও একাউন্টিং</h3>
+              <p data-i18n="edusync.f4.desc">বকেয়া ফি স্বয়ংক্রিয়ভাবে নোটিফাই করে এবং ভাউচার, ক্যাশবই ও মাসিক আয়-ব্যয়ের অডিট-রেডি হিসাব নিশ্চিত করে।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>কাস্টম ফি হেড (টিউশন, সেশন, ল্যাব ফি)</span></li><li><i class="fas fa-circle-check"></i> <span>বকেয়া তালিকার ১-ক্লিক রিমাইন্ডার এসএমএস</span></li><li><i class="fas fa-circle-check"></i> <span>ডেইলি কালেকশন লেজার ও ব্যাংক রিকনসিলিয়েশন</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f4.c1">কাস্টম ফি হেড (টিউশন, সেশন, ল্যাব ফি)</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f4.c2">বকেয়া তালিকার ১-ক্লিক রিমাইন্ডার এসএমএস</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f4.c3">ডেইলি কালেকশন লেজার ও ব্যাংক রিকনসিলিয়েশন</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">টিচার হাব</span>
+              <span class="detail-card-badge" data-i18n="edusync.f5.badge">টিচার হাব</span>
               <div class="detail-card-visual">
-                <img src="images/features/edusync-icon-exam.svg" alt="টিচার ড্যাশবোর্ড ও ক্লাসরুম ম্যানেজমেন্ট" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/edusync-icon-exam.svg" alt="টিচার ড্যাশবোর্ড ও ক্লাসরুম ম্যানেজমেন্ট" data-i18n-alt="edusync.f5.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>টিচার ড্যাশবোর্ড ও ক্লাসরুম ম্যানেজমেন্ট</h3>
-              <p>শিক্ষকরা ক্লাস রুটিন, উপস্থিতির হিসাব ও স্টুডেন্ট পারফরম্যান্স ট্র্যাক করতে পারবেন খুব সহজে।</p>
+              <h3 data-i18n="edusync.f5.title">টিচার ড্যাশবোর্ড ও ক্লাসরুম ম্যানেজমেন্ট</h3>
+              <p data-i18n="edusync.f5.desc">শিক্ষকরা ক্লাস রুটিন, উপস্থিতির হিসাব ও স্টুডেন্ট পারফরম্যান্স ট্র্যাক করতে পারবেন খুব সহজে।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>দৈনিক লেসন প্ল্যান ও সিলেবাস ট্র্যাকিং</span></li><li><i class="fas fa-circle-check"></i> <span>দ্রুততম মার্কস এন্ট্রি ও মূল্যায়ন</span></li><li><i class="fas fa-circle-check"></i> <span>অনলাইন ছুটি আবেদন ও অ্যাপ্রুভাল</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f5.c1">দৈনিক লেসন প্ল্যান ও সিলেবাস ট্র্যাকিং</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f5.c2">দ্রুততম মার্কস এন্ট্রি ও মূল্যায়ন</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f5.c3">অনলাইন ছুটি আবেদন ও অ্যাপ্রুভাল</span></li>
               </ul>
             </article>
 
             <article class="detail-bento-card reveal">
-              <span class="detail-card-badge">অ্যাডমিন হাব</span>
+              <span class="detail-card-badge" data-i18n="edusync.f6.badge">অ্যাডমিন হাব</span>
               <div class="detail-card-visual">
-                <img src="images/features/edusync-icon-accounts.svg" alt="অ্যাডমিন কমান্ড ও প্রাতিষ্ঠানিক অডিট" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
+                <img src="images/features/edusync-icon-accounts.svg" alt="অ্যাডমিন কমান্ড ও প্রাতিষ্ঠানিক অডিট" data-i18n-alt="edusync.f6.title" class="detail-card-img" width="76" height="76" loading="lazy" decoding="async" />
               </div>
-              <h3>অ্যাডমিন কমান্ড ও প্রাতিষ্ঠানিক অডিট</h3>
-              <p>প্রতিষ্ঠানের সমস্ত ডেটা ও রিপোর্টের ওপর পূর্ণ নিয়ন্ত্রণ, শিক্ষক-কর্মচারী পেরোল ও গভর্নিং বডি রিপোর্ট।</p>
+              <h3 data-i18n="edusync.f6.title">অ্যাডমিন কমান্ড ও প্রাতিষ্ঠানিক অডিট</h3>
+              <p data-i18n="edusync.f6.desc">প্রতিষ্ঠানের সমস্ত ডেটা ও রিপোর্টের ওপর পূর্ণ নিয়ন্ত্রণ, শিক্ষক-কর্মচারী পেরোল ও গভর্নিং বডি রিপোর্ট।</p>
               <ul class="detail-checklist">
-                <li><i class="fas fa-circle-check"></i> <span>রোল-বেসড সিকিউরিটি ও ব্যাকআপ সিস্টেম</span></li><li><i class="fas fa-circle-check"></i> <span>টিচার স্যালারি ও ইনক্রিমেন্ট প্রসেসিং</span></li><li><i class="fas fa-circle-check"></i> <span>শতভাগ ডেটা সিকিউরিটি ও ক্লাউড ব্যাকআপ</span></li>
+                <li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f6.c1">রোল-বেসড সিকিউরিটি ও ব্যাকআপ সিস্টেম</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f6.c2">টিচার স্যালারি ও ইনক্রিমেন্ট প্রসেসিং</span></li><li><i class="fas fa-circle-check"></i> <span data-i18n="edusync.f6.c3">শতভাগ ডেটা সিকিউরিটি ও ক্লাউড ব্যাকআপ</span></li>
               </ul>
             </article>
           </div>
@@ -291,24 +330,24 @@
       <section class="page-section app-showcase" id="app">
         <div class="container app-wrapper">
           <div class="app-text reveal">
-            <span class="section-subtitle"><i class="fab fa-android" aria-hidden="true"></i> মোবাইল ও ক্লাউড রেডি</span>
-            <h2 class="section-title">EduSync এখন আপনার হাতের মুঠোয়</h2>
-            <p class="section-desc">ওয়েব পোর্টালে কাজের পাশাপাশি যেকোনো জায়গা থেকে লাইভ মনিটরিং ও কার্যক্রম পরিচালনার জন্য রেসপন্সিভ মোবাইল ইন্টারফেস।</p>
+            <span class="section-subtitle"><i class="fab fa-android" aria-hidden="true"></i> <span data-i18n="detail.app.badge">মোবাইল ও ক্লাউড রেডি</span></span>
+            <h2 class="section-title" data-i18n="edusync.app.title">EduSync এখন আপনার হাতের মুঠোয়</h2>
+            <p class="section-desc" data-i18n="detail.app.desc">ওয়েব পোর্টালে কাজের পাশাপাশি যেকোনো জায়গা থেকে লাইভ মনিটরিং ও কার্যক্রম পরিচালনার জন্য রেসপন্সিভ মোবাইল ইন্টারফেস।</p>
             <ul class="demo-points">
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> সহজ, দ্রুত ও ক্লিন ইউজার ইন্টারফেস</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> ইনস্ট্যান্ট পুশ ও এসএমএস নোটিফিকেশন</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> ওয়েব ও মোবাইলে লাইভ অটোমেটিক ডেটা সিঙ্ক</li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.app.pt1">সহজ, দ্রুত ও ক্লিন ইউজার ইন্টারফেস</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.app.pt2">ইনস্ট্যান্ট পুশ ও এসএমএস নোটিফিকেশন</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.app.pt3">ওয়েব ও মোবাইলে লাইভ অটোমেটিক ডেটা সিঙ্ক</span></li>
             </ul>
           </div>
-          <div class="app-phone-stack reveal" aria-label="EduSync অ্যাপের স্ক্রিনশট">
+          <div class="app-phone-stack reveal" aria-label="EduSync অ্যাপের স্ক্রিনশট" data-i18n-aria="detail.app.stackAria">
             <figure class="app-phone app-phone-left">
-              <img src="images/app/edusync-2.webp" alt="EduSync স্ক্রিন ২" width="540" height="1170" loading="lazy" decoding="async" />
+              <img src="images/app/edusync-2.webp" alt="EduSync স্ক্রিন ২" data-i18n-alt="detail.app.screen2" width="540" height="1170" loading="lazy" decoding="async" />
             </figure>
             <figure class="app-phone app-phone-center">
-              <img src="images/app/edusync-1.webp" alt="EduSync স্ক্রিন ১" width="540" height="1170" loading="lazy" decoding="async" />
+              <img src="images/app/edusync-1.webp" alt="EduSync স্ক্রিন ১" data-i18n-alt="detail.app.screen1" width="540" height="1170" loading="lazy" decoding="async" />
             </figure>
             <figure class="app-phone app-phone-right">
-              <img src="images/app/edusync-3.webp" alt="EduSync স্ক্রিন ৩" width="540" height="1170" loading="lazy" decoding="async" />
+              <img src="images/app/edusync-3.webp" alt="EduSync স্ক্রিন ৩" data-i18n-alt="detail.app.screen3" width="540" height="1170" loading="lazy" decoding="async" />
             </figure>
           </div>
         </div>
@@ -318,38 +357,38 @@
       <section class="page-section alt" id="demo">
         <div class="container demo-wrapper">
           <div class="reveal">
-            <span class="section-subtitle">ফ্রি ট্রায়াল ও ডেমো</span>
-            <h2 class="section-title">EduSync এর লাইভ ডেমো দেখতে চান?</h2>
-            <p class="section-desc">
+            <span class="section-subtitle" data-i18n="detail.demo.subtitle">ফ্রি ট্রায়াল ও ডেমো</span>
+            <h2 class="section-title" data-i18n="edusync.demo.title">EduSync এর লাইভ ডেমো দেখতে চান?</h2>
+            <p class="section-desc" data-i18n="detail.demo.desc">
               আপনার প্রতিষ্ঠানের প্রয়োজন অনুযায়ী কীভাবে সফটওয়্যারটি সাহায্য করবে তা সরাসরি দেখতে ডেমো বুক করুন। আমাদের টেকনিক্যাল টিম ৩০ মিনিটের মধ্যে ডেমো এক্সেস নিশ্চিত করবে।
             </p>
             <ul class="demo-points">
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> বিনামূল্যে লাইভ গাইড ও ডেমো ক্রেডেনশিয়াল</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> আপনার প্রতিষ্ঠানের কাজের ধরণ অনুযায়ী কাস্টমাইজেশন প্ল্যান</li>
-              <li><i class="fas fa-check-circle" aria-hidden="true"></i> ডেপ্লয়মেন্ট ও ট্রেইনিং সাপোর্ট</li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.demo.pt1">বিনামূল্যে লাইভ গাইড ও ডেমো ক্রেডেনশিয়াল</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.demo.pt2">আপনার প্রতিষ্ঠানের কাজের ধরণ অনুযায়ী কাস্টমাইজেশন প্ল্যান</span></li>
+              <li><i class="fas fa-check-circle" aria-hidden="true"></i> <span data-i18n="detail.demo.pt3">ডেপ্লয়মেন্ট ও ট্রেইনিং সাপোর্ট</span></li>
             </ul>
             <a href="tel:+8801763108284" class="contact-info-card">
               <div class="contact-icon phone"><i class="fas fa-phone-alt" aria-hidden="true"></i></div>
               <div>
-                <h4>সরাসরি কল করুন</h4>
+                <h4 data-i18n="detail.demo.callTitle">সরাসরি কল করুন</h4>
                 <span>+880 1763 108284</span>
               </div>
             </a>
           </div>
 
           <form class="contact-form glass-card reveal" data-form="project">
-            <h3 style="margin-bottom: 1.5rem">ডেমো রিকোয়েস্ট পাঠান</h3>
+            <h3 style="margin-bottom: 1.5rem" data-i18n="detail.demo.formTitle">ডেমো রিকোয়েস্ট পাঠান</h3>
             <input type="hidden" name="project" value="EduSync" />
-            <label for="demoName" class="sr-only">আপনার নাম</label>
-            <input type="text" id="demoName" name="name" placeholder="আপনার নাম *" autocomplete="name" required />
-            <label for="demoEmail" class="sr-only">আপনার ইমেল</label>
-            <input type="email" id="demoEmail" name="email" placeholder="আপনার ইমেল *" autocomplete="email" required />
-            <label for="demoMobile" class="sr-only">ফোন নম্বর</label>
-            <input type="tel" id="demoMobile" name="mobile" placeholder="ফোন নম্বর *" autocomplete="tel" inputmode="tel" required />
-            <label for="demoMessage" class="sr-only">প্রতিষ্ঠান ও প্রয়োজন সম্পর্কে লিখুন</label>
-            <textarea id="demoMessage" name="message" rows="4" placeholder="আপনার প্রতিষ্ঠানের নাম ও প্রয়োজন সম্পর্কে লিখুন..." required></textarea>
+            <label for="demoName" class="sr-only" data-i18n="detail.demo.nameLbl">আপনার নাম</label>
+            <input type="text" id="demoName" name="name" placeholder="আপনার নাম *" data-i18n-placeholder="detail.demo.namePh" autocomplete="name" required />
+            <label for="demoEmail" class="sr-only" data-i18n="detail.demo.emailLbl">আপনার ইমেল</label>
+            <input type="email" id="demoEmail" name="email" placeholder="আপনার ইমেল *" data-i18n-placeholder="detail.demo.emailPh" autocomplete="email" required />
+            <label for="demoMobile" class="sr-only" data-i18n="detail.demo.mobileLbl">ফোন নম্বর</label>
+            <input type="tel" id="demoMobile" name="mobile" placeholder="ফোন নম্বর *" data-i18n-placeholder="detail.demo.mobilePh" autocomplete="tel" inputmode="tel" required />
+            <label for="demoMessage" class="sr-only" data-i18n="detail.demo.msgLbl">প্রতিষ্ঠান ও প্রয়োজন সম্পর্কে লিখুন</label>
+            <textarea id="demoMessage" name="message" rows="4" placeholder="আপনার প্রতিষ্ঠানের নাম ও প্রয়োজন সম্পর্কে লিখুন..." data-i18n-placeholder="detail.demo.msgPh" required></textarea>
             <button type="submit" class="btn btn-primary form-submit">
-              ডেমো রিকোয়েস্ট পাঠান <i class="fas fa-paper-plane" aria-hidden="true"></i>
+              <span data-i18n="detail.demo.submit">ডেমো রিকোয়েস্ট পাঠান</span> <i class="fas fa-paper-plane" aria-hidden="true"></i>
             </button>
           </form>
         </div>
@@ -359,56 +398,56 @@
       <section class="page-section" id="product-faq">
         <div class="container">
           <div class="section-header reveal">
-            <span class="section-subtitle">সচরাচর জিজ্ঞাসা</span>
-            <h2 class="section-title">EduSync সম্পর্কে সাধারণ প্রশ্নোত্তর</h2>
+            <span class="section-subtitle" data-i18n="detail.faq.subtitle">সচরাচর জিজ্ঞাসা</span>
+            <h2 class="section-title" data-i18n="edusync.faq.title">EduSync সম্পর্কে সাধারণ প্রশ্নোত্তর</h2>
           </div>
           <div class="faq-grid reveal">
             
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-1">
-                  <span>EduSync এর ডেমো কীভাবে দেখতে পারি?</span>
+                  <span data-i18n="edusync.faq.q1">EduSync এর ডেমো কীভাবে দেখতে পারি?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-1">
-                <p>উপরে 'লাইভ ডেমো এক্সপ্লোর করুন' বাটনে ক্লিক করে সরাসরি আমাদের লাইভ সাবডোমেইনে যেতে পারেন অথবা ডেমো ফর্মে নাম ও নম্বর পাঠালে আমাদের টিম ৩০ মিনিটে সম্পূর্ণ ক্রেডেনশিয়াল শেয়ার করবে।</p>
+                <p data-i18n="edusync.faq.a1">উপরে 'লাইভ ডেমো এক্সপ্লোর করুন' বাটনে ক্লিক করে সরাসরি আমাদের লাইভ সাবডোমেইনে যেতে পারেন অথবা ডেমো ফর্মে নাম ও নম্বর পাঠালে আমাদের টিম ৩০ মিনিটে সম্পূর্ণ ক্রেডেনশিয়াল শেয়ার করবে।</p>
               </div>
             </div>
 
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-2">
-                  <span>আমার শিক্ষা প্রতিষ্ঠানের নিজস্ব নিয়মে কি কাস্টমাইজ করা সম্ভব?</span>
+                  <span data-i18n="edusync.faq.q2">আমার শিক্ষা প্রতিষ্ঠানের নিজস্ব নিয়মে কি কাস্টমাইজ করা সম্ভব?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-2">
-                <p>হ্যাঁ! আপনার স্কুলের পরীক্ষার নিয়ম, গ্রেডিং পদ্ধতি এবং ফি স্ট্রাকচার অনুযায়ী সফটওয়্যারটি সম্পূর্ণরূপে কাস্টমাইজ করে দেওয়া হয়।</p>
+                <p data-i18n="edusync.faq.a2">হ্যাঁ! আপনার স্কুলের পরীক্ষার নিয়ম, গ্রেডিং পদ্ধতি এবং ফি স্ট্রাকচার অনুযায়ী সফটওয়্যারটি সম্পূর্ণরূপে কাস্টমাইজ করে দেওয়া হয়।</p>
               </div>
             </div>
 
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-3">
-                  <span>অভিভাবকরা কি মোবাইল থেকে ব্যবহার করতে পারবেন?</span>
+                  <span data-i18n="edusync.faq.q3">অভিভাবকরা কি মোবাইল থেকে ব্যবহার করতে পারবেন?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-3">
-                <p>অবশ্যই। EduSync শতভাগ রেসপন্সিভ। স্মার্টফোন, ট্যাবলেট কিংবা ল্যাপটপে খুব সহজেই ব্রাউজ ও ফি পেমেন্ট করা যায়।</p>
+                <p data-i18n="edusync.faq.a3">অবশ্যই। EduSync শতভাগ রেসপন্সিভ। স্মার্টফোন, ট্যাবলেট কিংবা ল্যাপটপে খুব সহজেই ব্রাউজ ও ফি পেমেন্ট করা যায়।</p>
               </div>
             </div>
 
             <div class="faq-item">
               <h3 class="faq-question">
                 <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-item-4">
-                  <span>ডেটার ব্যাকআপ ও নিরাপত্তা কীভাবে নিশ্চিত করা হয়?</span>
+                  <span data-i18n="edusync.faq.q4">ডেটার ব্যাকআপ ও নিরাপত্তা কীভাবে নিশ্চিত করা হয়?</span>
                   <i class="fas fa-chevron-down faq-icon" aria-hidden="true"></i>
                 </button>
               </h3>
               <div class="faq-body" id="faq-item-4">
-                <p>ক্লাউড সার্ভারে প্রতিদিন স্বয়ংক্রিয় এনক্রিপটেড ডেটাবেস ব্যাকআপ নেওয়া হয়। ফলে কখনো ডেটা হারানোর কোনো ঝুঁকি নেই।</p>
+                <p data-i18n="edusync.faq.a4">ক্লাউড সার্ভারে প্রতিদিন স্বয়ংক্রিয় এনক্রিপটেড ডেটাবেস ব্যাকআপ নেওয়া হয়। ফলে কখনো ডেটা হারানোর কোনো ঝুঁকি নেই।</p>
               </div>
             </div>
           </div>
@@ -419,14 +458,14 @@
       <section class="page-section alt">
         <div class="container">
           <div class="section-header reveal" style="margin-bottom: 3rem">
-            <span class="section-subtitle">আরও সমাধান</span>
-            <h2 class="section-title">আমাদের অন্যান্য ক্লাউড সফটওয়্যার</h2>
+            <span class="section-subtitle" data-i18n="detail.other.subtitle">আরও সমাধান</span>
+            <h2 class="section-title" data-i18n="detail.other.title">আমাদের অন্যান্য ক্লাউড সফটওয়্যার</h2>
           </div>
           <div class="related-grid">
             
             <a href="hr-payroll.html" class="related-card">
               <img src="logos/hrpayroll.webp" alt="" width="48" height="48" loading="lazy" decoding="async" />
-              <span>HR & পেরোল</span>
+              <span data-i18n="common.footer.hr">HR &amp; পেরোল</span>
             </a>
 
             <a href="dr-hour.html" class="related-card">
@@ -453,11 +492,11 @@
       <div class="container">
         <div class="footer-top">
           <div class="footer-brand">
-            <a href="./" class="logo" aria-label="Next Xen IT - হোম">
+            <a href="./" class="logo" aria-label="Next Xen IT - হোম" data-i18n-aria="common.nav.logoAria">
               <img src="images/brand/logo.webp" alt="" class="brand-logo" width="51" height="34" loading="lazy" />
               <span class="text-gradient">Next Xen IT</span>
             </a>
-            <p class="footer-desc">
+            <p class="footer-desc" data-i18n="common.footer.desc">
               আমরা আধুনিক প্রযুক্তির মাধ্যমে আপনার ব্যবসার ডিজিটাল রূপান্তর এবং দীর্ঘমেয়াদী সফলতা নিশ্চিত করি। বিশ্বাস ও আস্থার সাথে আমরা আছি আপনার পাশে।
             </p>
             <div class="social-links">
@@ -469,72 +508,73 @@
           </div>
 
           <div class="footer-col">
-            <h4>দ্রুত লিঙ্ক</h4>
+            <h4 data-i18n="common.footer.quickLinks">দ্রুত লিঙ্ক</h4>
             <ul class="footer-list">
-              <li><a href="./#home" class="footer-link">হোম পেজ</a></li>
-              <li><a href="./#services" class="footer-link">আমাদের সেবা</a></li>
-              <li><a href="./#about" class="footer-link">আমাদের সম্পর্কে</a></li>
-              <li><a href="./#affiliate" class="footer-link">অ্যাফিলিয়েট প্রোগ্রাম</a></li>
-              <li><a href="./#contact" class="footer-link">যোগাযোগ</a></li>
+              <li><a href="./#home" class="footer-link" data-i18n="common.footer.homePage">হোম পেজ</a></li>
+              <li><a href="./#services" class="footer-link" data-i18n="common.footer.ourServices">আমাদের সেবা</a></li>
+              <li><a href="./#about" class="footer-link" data-i18n="common.footer.aboutUs">আমাদের সম্পর্কে</a></li>
+              <li><a href="./#affiliate" class="footer-link" data-i18n="common.footer.affiliateProgram">অ্যাফিলিয়েট প্রোগ্রাম</a></li>
+              <li><a href="./#contact" class="footer-link" data-i18n="common.footer.contact">যোগাযোগ</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h4>সেবাসমূহ</h4>
+            <h4 data-i18n="common.footer.servicesTitle">সেবাসমূহ</h4>
             <ul class="footer-list">
-              <li><a href="hr-payroll.html" class="footer-link">HR ও পেরোল</a></li>
-              <li><a href="dr-hour.html" class="footer-link">Dr Hour (স্মার্ট ক্লিনিক)</a></li>
-              <li><a href="dinepos.html" class="footer-link">DinePOS (রেস্টুরেন্ট POS)</a></li>
-              <li><a href="edusync.html" class="footer-link">EduSync (এডুকেশন ERP)</a></li>
-              <li><a href="rinshiri.html" class="footer-link">Rinshiri (ক্ষুদ্রঋণ ERP)</a></li>
+              <li><a href="hr-payroll.html" class="footer-link" data-i18n="common.footer.hr">HR ও পেরোল</a></li>
+              <li><a href="dr-hour.html" class="footer-link" data-i18n="common.footer.drHourClinic">Dr Hour (স্মার্ট ক্লিনিক)</a></li>
+              <li><a href="dinepos.html" class="footer-link" data-i18n="common.footer.dinepos">DinePOS (রেস্টুরেন্ট POS)</a></li>
+              <li><a href="edusync.html" class="footer-link" data-i18n="common.footer.edusyncErp">EduSync (এডুকেশন ERP)</a></li>
+              <li><a href="rinshiri.html" class="footer-link" data-i18n="common.footer.rinshiri">Rinshiri (ক্ষুদ্রঋণ ERP)</a></li>
             </ul>
           </div>
 
           <div class="footer-col">
-            <h4>যোগাযোগ</h4>
+            <h4 data-i18n="common.footer.contact">যোগাযোগ</h4>
             <ul class="footer-list">
               <li><a href="tel:+8801763108284" class="footer-link"><i class="fas fa-phone-alt" aria-hidden="true"></i> +880 1763 108284</a></li>
               <li><a href="mailto:contact@nextxenit.com" class="footer-link"><i class="fas fa-envelope" aria-hidden="true"></i> contact@nextxenit.com</a></li>
-              <li><a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="footer-link"><i class="fab fa-whatsapp" aria-hidden="true"></i> হোয়াটসঅ্যাপ</a></li>
-              <li><span class="footer-link"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ঢাকা, বাংলাদেশ</span></li>
+              <li><a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="footer-link"><i class="fab fa-whatsapp" aria-hidden="true"></i> <span data-i18n="common.footer.whatsapp">হোয়াটসঅ্যাপ</span></a></li>
+              <li><span class="footer-link"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> <span data-i18n="common.footer.location">ঢাকা, বাংলাদেশ</span></span></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
           <div class="footer-copyright">
-            &copy; <span id="currentYear">২০২৬</span> <b>Next Xen IT</b> | সর্বস্বত্ব সংরক্ষিত
+            &copy; <span id="currentYear">২০২৬</span> <b>Next Xen IT</b> | <span data-i18n="common.footer.rights">সর্বস্বত্ব সংরক্ষিত</span>
           </div>
           <div class="footer-legal-links">
-            <a href="privacy-policy.html" class="footer-legal-link">গোপনীয়তা নীতি</a>
-            <a href="terms-of-use.html" class="footer-legal-link">ব্যবহারের শর্তাবলী</a>
-            <a href="refund-policy.html" class="footer-legal-link">রিফান্ড পলিসি</a>
-            <a href="cookie-policy.html" class="footer-legal-link">কুকি পলিসি</a>
+            <a href="privacy-policy.html" class="footer-legal-link" data-i18n="common.footer.privacy">গোপনীয়তা নীতি</a>
+            <a href="terms-of-use.html" class="footer-legal-link" data-i18n="common.footer.terms">ব্যবহারের শর্তাবলী</a>
+            <a href="refund-policy.html" class="footer-legal-link" data-i18n="common.footer.refund">রিফান্ড পলিসি</a>
+            <a href="cookie-policy.html" class="footer-legal-link" data-i18n="common.footer.cookie">কুকি পলিসি</a>
           </div>
         </div>
       </div>
     </footer>
 
-    <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="whatsapp-float" aria-label="হোয়াটসঅ্যাপে মেসেজ পাঠান">
+    <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="whatsapp-float" aria-label="হোয়াটসঅ্যাপে মেসেজ পাঠান" data-i18n-aria="common.float.whatsappAria">
       <i class="fab fa-whatsapp" aria-hidden="true"></i>
     </a>
-    <button id="backToTop" class="back-to-top" type="button" aria-label="উপরে যান">
+    <button id="backToTop" class="back-to-top" type="button" aria-label="উপরে যান" data-i18n-aria="common.float.backToTopAria">
       <i class="fas fa-arrow-up" aria-hidden="true"></i>
     </button>
 
     <!-- Floating Conversion Marketing Dock -->
-    <div id="floatingDock" class="floating-conversion-dock" aria-label="দ্রুত যোগাযোগ ও ডেমো">
-      <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="dock-btn whatsapp" aria-label="হোয়াটসঅ্যাপে চ্যাট করুন">
-        <i class="fab fa-whatsapp"></i> <span>হোয়াটসঅ্যাপ</span>
+    <div id="floatingDock" class="floating-conversion-dock" aria-label="দ্রুত যোগাযোগ ও ডেমো" data-i18n-aria="common.dock.aria">
+      <a href="https://wa.me/8801763108284" target="_blank" rel="noopener" class="dock-btn whatsapp" aria-label="হোয়াটসঅ্যাপে চ্যাট করুন" data-i18n-aria="common.dock.whatsappAria">
+        <i class="fab fa-whatsapp"></i> <span data-i18n="common.dock.whatsapp">হোয়াটসঅ্যাপ</span>
       </a>
-      <a href="#demo" class="dock-btn demo" aria-label="ফ্রি ডেমো বুক করুন">
-        <i class="fas fa-rocket"></i> <span>ফ্রি ডেমো</span>
+      <a href="#demo" class="dock-btn demo" aria-label="ফ্রি ডেমো বুক করুন" data-i18n-aria="common.dock.demoAria">
+        <i class="fas fa-rocket"></i> <span data-i18n="common.dock.demo">ফ্রি ডেমো</span>
       </a>
-      <a href="tel:+8801763108284" class="dock-btn call" aria-label="সরাসরি কল করুন">
-        <i class="fas fa-phone-alt"></i> <span>কল করুন</span>
+      <a href="tel:+8801763108284" class="dock-btn call" aria-label="সরাসরি কল করুন" data-i18n-aria="common.dock.callAria">
+        <i class="fas fa-phone-alt"></i> <span data-i18n="common.dock.call">কল করুন</span>
       </a>
     </div>
 
+    <script src="js/i18n.js" defer></script>
     <script src="js/script.js" defer></script>
   </body>
 </html>

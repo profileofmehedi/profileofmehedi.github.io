@@ -4,10 +4,32 @@
   <meta charset="UTF-8">
   <meta http-equiv="refresh" content="0; url=dinepos.html">
   <title>রিডাইরেক্ট হচ্ছে... | DinePOS</title>
-  <script>window.location.href = "dinepos.html";</script>
+  <script>
+    (function () {
+      var target = "dinepos.html" + (window.location.search || "");
+      try {
+        var saved = localStorage.getItem("lang");
+        var tz = "";
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+        var isEn = saved ? saved === "en" : (tz !== "Asia/Dhaka" && !String(navigator.language || "").toLowerCase().startsWith("bn"));
+        if (isEn) {
+          document.documentElement.lang = "en";
+          document.title = "Redirecting... | DinePOS";
+          window.__REDIRECT_EN__ = true;
+        }
+      } catch (e) {}
+      window.location.replace(target);
+    })();
+  </script>
 </head>
 <body style="font-family:sans-serif; text-align:center; padding-top:100px;">
-  <h2>DinePOS-এ রিডাইরেক্ট করা হচ্ছে...</h2>
-  <p><a href="dinepos.html">যদি রিডাইরেক্ট না হয় তবে এখানে ক্লিক করুন</a></p>
+  <h2 id="rdTitle">DinePOS-এ রিডাইরেক্ট করা হচ্ছে...</h2>
+  <p><a id="rdLink" href="dinepos.html">যদি রিডাইরেক্ট না হয় তবে এখানে ক্লিক করুন</a></p>
+  <script>
+    if (window.__REDIRECT_EN__) {
+      document.getElementById("rdTitle").textContent = "Redirecting to DinePOS...";
+      document.getElementById("rdLink").textContent = "Click here if you are not redirected automatically";
+    }
+  </script>
 </body>
 </html>

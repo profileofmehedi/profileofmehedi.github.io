@@ -35,6 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 
+    const i18nT = (key, fallback) => (window.NextXenI18n ? window.NextXenI18n.t(key, fallback) : fallback);
+
     // =========================================
     // THEME TOGGLE
     // =========================================
@@ -43,9 +45,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!themeToggle) return;
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         themeToggle.innerHTML = `<i class="fas ${isDark ? 'fa-sun' : 'fa-moon'}" aria-hidden="true"></i>`;
-        themeToggle.setAttribute('aria-label', isDark ? 'লাইট মোড চালু করুন' : 'ডার্ক মোড চালু করুন');
+        themeToggle.setAttribute(
+            'aria-label',
+            isDark
+                ? i18nT('common.nav.themeLight', 'লাইট মোড চালু করুন')
+                : i18nT('common.nav.themeDark', 'ডার্ক মোড চালু করুন')
+        );
     };
     setThemeIcon();
+    window.addEventListener('lang:change', setThemeIcon);
 
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
@@ -392,22 +400,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return result;
     }
 
-    function handleForm(form, endpoint, buildPayload, successMessage) {
+    function handleForm(form, endpoint, buildPayload, successKey, successFallback) {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = form.querySelector('button[type="submit"]');
             const originalContent = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> প্রসেসিং হচ্ছে...';
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> ${i18nT('common.form.processing', 'প্রসেসিং হচ্ছে...')}`;
 
             try {
                 const result = await postJson(endpoint, buildPayload(form));
-                showToast(result.message || successMessage, 'success');
+                showToast(result.message || i18nT(successKey, successFallback), 'success');
                 form.reset();
                 form.dispatchEvent(new CustomEvent('form:success'));
             } catch (error) {
                 console.error(`${endpoint} submission error:`, error);
-                showToast('দুঃখিত, একটি সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন অথবা হোয়াটসঅ্যাপে যোগাযোগ করুন।', 'error');
+                showToast(i18nT('common.form.error', 'দুঃখিত, একটি সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন অথবা হোয়াটসঅ্যাপে যোগাযোগ করুন।'), 'error');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalContent;
@@ -419,28 +427,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const affiliateForm = document.getElementById('affiliateForm');
     if (affiliateForm) {
-        handleForm(affiliateForm, 'NextXenAffiliate', (f) => ({
-            name: field(f, 'name'),
-            email: field(f, 'email'),
-            phone: field(f, 'phone'),
-            details: field(f, 'details'),
-        }), 'ধন্যবাদ! আপনার অ্যাফিলিয়েট আবেদনটি জমা হয়েছে। আমাদের টিম শীঘ্রই যোগাযোগ করবে।');
+        handleForm(
+            affiliateForm,
+            'NextXenAffiliate',
+            (f) => ({
+                name: field(f, 'name'),
+                email: field(f, 'email'),
+                phone: field(f, 'phone'),
+                details: field(f, 'details'),
+            }),
+            'common.form.affiliateSuccess',
+            'ধন্যবাদ! আপনার অ্যাফিলিয়েট আবেদনটি জমা হয়েছে। আমাদের টিম শীঘ্রই যোগাযোগ করবে।'
+        );
     }
 
     document.querySelectorAll('form[data-form="project"]').forEach(form => {
-        handleForm(form, 'ProjectRequest', (f) => {
-            const select = f.elements.project;
-            const projectName = select && select.tagName === 'SELECT'
-                ? select.options[select.selectedIndex].text
-                : field(f, 'project');
-            return {
-                name: field(f, 'name'),
-                email: field(f, 'email'),
-                mobile: field(f, 'mobile'),
-                projectName,
-                body: field(f, 'message'),
-            };
-        }, 'ধন্যবাদ! আপনার রিকোয়েস্টটি জমা হয়েছে। আমাদের টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।');
+        if (form.id === 'quickDemoForm') return;
+        handleForm(
+            form,
+            'ProjectRequest',
+            (f) => {
+                const select = f.elements.project;
+                const projectName = select && select.tagName === 'SELECT'
+                    ? select.options[select.selectedIndex].text
+                    : field(f, 'project');
+                return {
+                    name: field(f, 'name'),
+                    email: field(f, 'email'),
+                    mobile: field(f, 'mobile'),
+                    projectName,
+                    body: field(f, 'message'),
+                };
+            },
+            'common.form.projectSuccess',
+            'ধন্যবাদ! আপনার রিকোয়েস্টটি জমা হয়েছে। আমাদের টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।'
+        );
     });
 
     // =========================================
@@ -464,37 +485,37 @@ document.addEventListener('DOMContentLoaded', () => {
             <div id="feedbackModal" class="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
                 <div class="feedback-overlay"></div>
                 <div class="feedback-container">
-                    <button type="button" class="feedback-close" aria-label="বন্ধ করুন"><i class="fas fa-times" aria-hidden="true"></i></button>
+                    <button type="button" class="feedback-close" aria-label="বন্ধ করুন" data-i18n-aria="feedback.closeAria"><i class="fas fa-times" aria-hidden="true"></i></button>
                     <div class="feedback-header">
-                        <h2 id="feedbackTitle">আপনার মতামত আমাদের শক্তি</h2>
-                        <p>মাত্র ৩০ সেকেন্ডে আমাদের উন্নত করতে সাহায্য করুন।</p>
+                        <h2 id="feedbackTitle" data-i18n="feedback.title">আপনার মতামত আমাদের শক্তি</h2>
+                        <p data-i18n="feedback.subtitle">মাত্র ৩০ সেকেন্ডে আমাদের উন্নত করতে সাহায্য করুন।</p>
                     </div>
                     <form id="feedbackForm">
                         <div class="feedback-form-group">
-                            <div class="rating-group" id="starRating" role="radiogroup" aria-label="রেটিং দিন">
+                            <div class="rating-group" id="starRating" role="radiogroup" aria-label="রেটিং দিন" data-i18n-aria="feedback.ratingAria">
                                 ${[5, 4, 3, 2, 1].map(n => `<button type="button" class="star-btn" data-rating="${n}" role="radio" aria-checked="false" aria-label="${n} স্টার"><i class="fas fa-star" aria-hidden="true"></i></button>`).join('')}
                             </div>
                         </div>
                         <div class="feedback-grid">
                             <div class="feedback-form-group full-width">
-                                <label for="fbProblem">সফটওয়্যার দিয়ে সমাধানযোগ্য কোনো সমস্যা?</label>
-                                <textarea id="fbProblem" name="problem" rows="2" placeholder="সংক্ষেপে লিখুন..."></textarea>
+                                <label for="fbProblem" data-i18n="feedback.problemLabel">সফটওয়্যার দিয়ে সমাধানযোগ্য কোনো সমস্যা?</label>
+                                <textarea id="fbProblem" name="problem" rows="2" placeholder="সংক্ষেপে লিখুন..." data-i18n-placeholder="feedback.problemPh"></textarea>
                             </div>
                             <div class="feedback-form-group">
-                                <label for="fbSoftware">কি সফটওয়্যার খুঁজছেন?</label>
-                                <input type="text" id="fbSoftware" name="software" placeholder="যেমন: ইনভেন্টরি">
+                                <label for="fbSoftware" data-i18n="feedback.softwareLabel">কি সফটওয়্যার খুঁজছেন?</label>
+                                <input type="text" id="fbSoftware" name="software" placeholder="যেমন: ইনভেন্টরি" data-i18n-placeholder="feedback.softwarePh">
                             </div>
                             <div class="feedback-form-group">
-                                <label for="fbBudget">আপনার বাজেট কত?</label>
-                                <input type="text" id="fbBudget" name="budget" placeholder="যেমন: ২০,০০০/-">
+                                <label for="fbBudget" data-i18n="feedback.budgetLabel">আপনার বাজেট কত?</label>
+                                <input type="text" id="fbBudget" name="budget" placeholder="যেমন: ২০,০০০/-" data-i18n-placeholder="feedback.budgetPh">
                             </div>
                             <div class="feedback-form-group full-width">
-                                <label for="fbAdvice">আমাদের জন্য কোনো পরামর্শ?</label>
-                                <textarea id="fbAdvice" name="advice" rows="2" placeholder="আপনার মূল্যবান পরামর্শ..."></textarea>
+                                <label for="fbAdvice" data-i18n="feedback.adviceLabel">আমাদের জন্য কোনো পরামর্শ?</label>
+                                <textarea id="fbAdvice" name="advice" rows="2" placeholder="আপনার মূল্যবান পরামর্শ..." data-i18n-placeholder="feedback.advicePh"></textarea>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary feedback-btn">
-                            জমা দিন <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                            <span data-i18n="feedback.submit">জমা দিন</span> <i class="fas fa-paper-plane" aria-hidden="true"></i>
                         </button>
                     </form>
                 </div>
@@ -505,6 +526,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const modal = document.getElementById('feedbackModal');
         const form = document.getElementById('feedbackForm');
         const stars = modal.querySelectorAll('.star-btn');
+
+        function syncFeedbackLabels() {
+            if (window.NextXenI18n) window.NextXenI18n.applyTranslations(modal);
+            const isEn = window.NextXenI18n && window.NextXenI18n.getLang() === 'en';
+            stars.forEach(s => {
+                const n = +s.dataset.rating;
+                s.setAttribute('aria-label', isEn ? `${n} Star${n > 1 ? 's' : ''}` : `${n} স্টার`);
+            });
+        }
+        syncFeedbackLabels();
+        window.addEventListener('lang:change', syncFeedbackLabels);
+
         let rating = 0;
         let lastFocused = null;
 
@@ -544,13 +577,13 @@ document.addEventListener('DOMContentLoaded', () => {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!rating) {
-                showToast('দয়া করে একটি রেটিং দিন।', 'error');
+                showToast(i18nT('feedback.ratingRequired', 'দয়া করে একটি রেটিং দিন।'), 'error');
                 return;
             }
             const btn = form.querySelector('button[type="submit"]');
             const originalContent = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> প্রসেসিং হচ্ছে...';
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> ${i18nT('common.form.processing', 'প্রসেসিং হচ্ছে...')}`;
             try {
                 const result = await postJson('NextXenFeedback', {
                     rating: rating + '.0',
@@ -560,11 +593,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     advice: field(form, 'advice'),
                 });
                 localStorage.setItem('feedbackSubmitted', 'true');
-                showToast(result.message || 'আপনার মূল্যবান মতামতের জন্য ধন্যবাদ!', 'success');
+                showToast(result.message || i18nT('feedback.success', 'আপনার মূল্যবান মতামতের জন্য ধন্যবাদ!'), 'success');
                 hide(false);
             } catch (error) {
                 console.error('Feedback submission error:', error);
-                showToast('দুঃখিত, একটি সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন।', 'error');
+                showToast(i18nT('feedback.error', 'দুঃখিত, একটি সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন।'), 'error');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalContent;
@@ -592,8 +625,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================
     // FOOTER YEAR
     // =========================================
-    const yearEl = document.getElementById('currentYear');
-    if (yearEl) yearEl.textContent = new Date().getFullYear().toLocaleString('bn-BD', { useGrouping: false });
+    function updateFooterYear() {
+        const yearEl = document.getElementById('currentYear');
+        if (!yearEl) return;
+        const isEn = window.NextXenI18n && window.NextXenI18n.getLang() === 'en';
+        yearEl.textContent = new Date().getFullYear().toLocaleString(isEn ? 'en-US' : 'bn-BD', { useGrouping: false });
+    }
+    updateFooterYear();
+    window.addEventListener('lang:change', updateFooterYear);
 
     // =========================================
     // 2026 ADVANCED MARKETING & INTERACTIVE ENGINE
@@ -619,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 2. Interactive SaaS Showcase Playground
-    const saasProductsData = {
+    const fallbackPlaygroundData = {
         edusync: {
             badge: "এডুকেশন ম্যানেজমেন্ট",
             title: "EduSync - আধুনিক স্কুল ও শিক্ষা প্রতিষ্ঠান ERP",
@@ -711,53 +750,65 @@ document.addEventListener('DOMContentLoaded', () => {
             img: "images/app/rinshiri-1.webp"
         }
     };
-    saasProductsData.billify = saasProductsData.dinepos;
-    saasProductsData.ngo = saasProductsData.rinshiri;
+    fallbackPlaygroundData.billify = fallbackPlaygroundData.dinepos;
+    fallbackPlaygroundData.ngo = fallbackPlaygroundData.rinshiri;
+
+    function getPlaygroundDataset() {
+        return window.NextXenI18n ? window.NextXenI18n.getPlaygroundData() : fallbackPlaygroundData;
+    }
+
+    function renderPlaygroundProduct(productKey, animateImage = true) {
+        const data = getPlaygroundDataset()[productKey];
+        if (!data) return;
+
+        const titleEl = document.getElementById('pgTitle');
+        if (!titleEl) return;
+
+        titleEl.textContent = data.title;
+        document.getElementById('pgBadge').textContent = data.badge;
+        document.getElementById('pgTagline').textContent = data.tagline;
+        document.getElementById('pgDesc').textContent = data.desc;
+        document.getElementById('pgMetric1').textContent = data.metric1;
+        document.getElementById('pgMetric1Lbl').textContent = data.metric1Lbl;
+        document.getElementById('pgMetric2').textContent = data.metric2;
+        document.getElementById('pgMetric2Lbl').textContent = data.metric2Lbl;
+        document.getElementById('pgMetric3').textContent = data.metric3;
+        document.getElementById('pgMetric3Lbl').textContent = data.metric3Lbl;
+
+        const featUl = document.getElementById('pgFeatures');
+        if (featUl) {
+            featUl.innerHTML = data.features.map(f => `<li><i class="fas fa-circle-check"></i> <span>${f}</span></li>`).join('');
+        }
+
+        const demoBtn = document.getElementById('pgLiveDemoBtn');
+        if (demoBtn) demoBtn.href = data.demoUrl;
+        const frameUrl = document.getElementById('pgFrameUrl');
+        if (frameUrl) frameUrl.textContent = data.frameUrl;
+        const frameImg = document.getElementById('pgFrameImg');
+        if (frameImg && animateImage) {
+            frameImg.style.opacity = '0.4';
+            frameImg.src = data.img;
+            setTimeout(() => { frameImg.style.opacity = '1'; }, 150);
+        }
+    }
 
     const playgroundTabBtns = document.querySelectorAll('.playground-tab-btn');
     if (playgroundTabBtns.length) {
         playgroundTabBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const productKey = btn.dataset.product;
-                const data = saasProductsData[productKey];
-                if (!data) return;
+                if (!getPlaygroundDataset()[productKey]) return;
 
                 playgroundTabBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-
-                // Animate info updates
-                const titleEl = document.getElementById('pgTitle');
-                if (titleEl) {
-                    titleEl.textContent = data.title;
-                    document.getElementById('pgBadge').textContent = data.badge;
-                    document.getElementById('pgTagline').textContent = data.tagline;
-                    document.getElementById('pgDesc').textContent = data.desc;
-                    document.getElementById('pgMetric1').textContent = data.metric1;
-                    document.getElementById('pgMetric1Lbl').textContent = data.metric1Lbl;
-                    document.getElementById('pgMetric2').textContent = data.metric2;
-                    document.getElementById('pgMetric2Lbl').textContent = data.metric2Lbl;
-                    document.getElementById('pgMetric3').textContent = data.metric3;
-                    document.getElementById('pgMetric3Lbl').textContent = data.metric3Lbl;
-
-                    // Features list
-                    const featUl = document.getElementById('pgFeatures');
-                    if (featUl) {
-                        featUl.innerHTML = data.features.map(f => `<li><i class="fas fa-circle-check"></i> <span>${f}</span></li>`).join('');
-                    }
-
-                    // URLs and Mockup
-                    const demoBtn = document.getElementById('pgLiveDemoBtn');
-                    if (demoBtn) demoBtn.href = data.demoUrl;
-                    const frameUrl = document.getElementById('pgFrameUrl');
-                    if (frameUrl) frameUrl.textContent = data.frameUrl;
-                    const frameImg = document.getElementById('pgFrameImg');
-                    if (frameImg) {
-                        frameImg.style.opacity = '0.4';
-                        frameImg.src = data.img;
-                        setTimeout(() => { frameImg.style.opacity = '1'; }, 150);
-                    }
-                }
+                renderPlaygroundProduct(productKey, true);
             });
+        });
+        const activeBtn = document.querySelector('.playground-tab-btn.active');
+        if (activeBtn) renderPlaygroundProduct(activeBtn.dataset.product, false);
+        window.addEventListener('lang:change', () => {
+            const currentBtn = document.querySelector('.playground-tab-btn.active');
+            if (currentBtn) renderPlaygroundProduct(currentBtn.dataset.product, false);
         });
     }
 
@@ -772,39 +823,46 @@ document.addEventListener('DOMContentLoaded', () => {
         const size = roiTeamSize.value;
         const tier = roiTier.value;
 
+        const roiDataset = window.NextXenI18n ? window.NextXenI18n.getRoiData() : null;
         let solTitle = "EduSync School ERP";
         let solSub = "সমন্বিত শিক্ষা প্রতিষ্ঠান ম্যানেজমেন্ট ও অটোমেটেড ফি কালেকশন স্যুট।";
         let hours = "৪০+ ঘণ্টা";
         let setup = "২৪ ঘণ্টা";
 
-        if (ind === 'school') {
-            solTitle = "EduSync School ERP";
-            solSub = "স্কুল ও শিক্ষা প্রতিষ্ঠানের শিক্ষার্থী, অভিভাবক ও অ্যাকাডেমিক ইকোসিস্টেম।";
-            hours = size === 'enterprise' ? "১২০+ ঘণ্টা" : (size === 'large' ? "৮০+ ঘণ্টা" : "৪০+ ঘণ্টা");
-        } else if (ind === 'corporate') {
-            solTitle = "NextXen HR & Payroll";
-            solSub = "বায়োমেট্রিক হাজিরা, ছুটি ব্যবস্থাপনা ও ১-ক্লিকে ১০০% নির্ভুল স্যালারি শিট।";
-            hours = size === 'enterprise' ? "১০০+ ঘণ্টা" : (size === 'large' ? "৬০+ ঘণ্টা" : "৩০+ ঘণ্টা");
-        } else if (ind === 'clinic') {
-            solTitle = "Dr Hour Clinic Management";
-            solSub = "অনলাইন সিরিয়াল বুকিং, চেম্বার টিভি কিউ এবং ডিজিটাল প্রেসক্রিপশন।";
-            hours = "৫০+ ঘণ্টা";
-        } else if (ind === 'restaurant') {
-            solTitle = "DinePOS Restaurant POS";
-            solSub = "টাচ পিওএস, কিচেন ডিসপ্লে (KDS), টেবিল অর্ডার ও লাইভ ইনভেন্টরি।";
-            hours = "৪৫+ ঘণ্টা";
-        } else if (ind === 'ngo') {
-            solTitle = "Rinshiri Microfinance ERP";
-            solSub = "ক্ষুদ্রঋণ, সমবায় সমিতি ও মাঠ পর্যায়ের কিস্তি কালেকশন অটোমেশন।";
-            hours = size === 'enterprise' ? "১৫০+ ঘণ্টা" : "৭০+ ঘণ্টা";
-        } else if (ind === 'custom') {
-            solTitle = "NextXen কাস্টম ক্লাউড সল্যুশন";
-            solSub = "আপনার ব্যবসার নির্দিষ্ট প্রয়োজন অনুযায়ী কাস্টমাইজড সফটওয়্যার ও এন্টারপ্রাইজ সিস্টেম।";
-            hours = "৮০+ ঘণ্টা";
-        }
-
-        if (tier === 'pro') {
-            setup = "৪৮ ঘণ্টা (কাস্টমাইজড)";
+        if (roiDataset && roiDataset[ind]) {
+            solTitle = roiDataset[ind].title;
+            solSub = roiDataset[ind].sub;
+            hours = roiDataset[ind].hours[size] || roiDataset[ind].hours.medium;
+            setup = roiDataset.setup[tier] || roiDataset.setup.standard;
+        } else {
+            if (ind === 'school') {
+                solTitle = "EduSync School ERP";
+                solSub = "স্কুল ও শিক্ষা প্রতিষ্ঠানের শিক্ষার্থী, অভিভাবক ও অ্যাকাডেমিক ইকোসিস্টেম।";
+                hours = size === 'enterprise' ? "১২০+ ঘণ্টা" : (size === 'large' ? "৮০+ ঘণ্টা" : "৪০+ ঘণ্টা");
+            } else if (ind === 'corporate') {
+                solTitle = "NextXen HR & Payroll";
+                solSub = "বায়োমেট্রিক হাজিরা, ছুটি ব্যবস্থাপনা ও ১-ক্লিকে ১০০% নির্ভুল স্যালারি শিট।";
+                hours = size === 'enterprise' ? "১০০+ ঘণ্টা" : (size === 'large' ? "৬০+ ঘণ্টা" : "৩০+ ঘণ্টা");
+            } else if (ind === 'clinic') {
+                solTitle = "Dr Hour Clinic Management";
+                solSub = "অনলাইন সিরিয়াল বুকিং, চেম্বার টিভি কিউ এবং ডিজিটাল প্রেসক্রিপশন।";
+                hours = "৫০+ ঘণ্টা";
+            } else if (ind === 'restaurant') {
+                solTitle = "DinePOS Restaurant POS";
+                solSub = "টাচ পিওএস, কিচেন ডিসপ্লে (KDS), টেবিল অর্ডার ও লাইভ ইনভেন্টরি।";
+                hours = "৪৫+ ঘণ্টা";
+            } else if (ind === 'ngo') {
+                solTitle = "Rinshiri Microfinance ERP";
+                solSub = "ক্ষুদ্রঋণ, সমবায় সমিতি ও মাঠ পর্যায়ের কিস্তি কালেকশন অটোমেশন।";
+                hours = size === 'enterprise' ? "১৫০+ ঘণ্টা" : "৭০+ ঘণ্টা";
+            } else if (ind === 'custom') {
+                solTitle = "NextXen কাস্টম ক্লাউড সল্যুশন";
+                solSub = "আপনার ব্যবসার নির্দিষ্ট প্রয়োজন অনুযায়ী কাস্টমাইজড সফটওয়্যার ও এন্টারপ্রাইজ সিস্টেম।";
+                hours = "৮০+ ঘণ্টা";
+            }
+            if (tier === 'pro') {
+                setup = "৪৮ ঘণ্টা (কাস্টমাইজড)";
+            }
         }
 
         const titleEl = document.getElementById('roiSolutionTitle');
@@ -820,6 +878,8 @@ document.addEventListener('DOMContentLoaded', () => {
         roiIndustry.addEventListener('change', updateRoiCalculator);
         roiTeamSize.addEventListener('change', updateRoiCalculator);
         roiTier.addEventListener('change', updateRoiCalculator);
+        updateRoiCalculator();
+        window.addEventListener('lang:change', updateRoiCalculator);
     }
 
     // 4. Floating Conversion Dock Visibility
@@ -878,19 +938,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // Handle Quick Demo Form submission
     const quickDemoForm = document.getElementById('quickDemoForm');
     if (quickDemoForm) {
-        handleForm(quickDemoForm, 'ProjectRequest', (f) => {
-            const select = f.elements.project;
-            const projectName = select && select.tagName === 'SELECT'
-                ? select.options[select.selectedIndex].text
-                : (field(f, 'project') || 'SaaS Demo');
-            return {
-                name: field(f, 'name'),
-                email: field(f, 'email'),
-                mobile: field(f, 'mobile'),
-                projectName: `${projectName} (Demo Request)`,
-                body: field(f, 'message') || 'Demo requested via Quick Demo Modal',
-            };
-        }, 'ধন্যবাদ! আপনার ফ্রি ডেমো রিকোয়েস্টটি গৃহীত হয়েছে। আমাদের টিম ৩০ মিনিটের মধ্যে আপনার সাথে যোগাযোগ করবে।');
+        handleForm(
+            quickDemoForm,
+            'ProjectRequest',
+            (f) => {
+                const select = f.elements.project;
+                const projectName = select && select.tagName === 'SELECT'
+                    ? select.options[select.selectedIndex].text
+                    : (field(f, 'project') || 'SaaS Demo');
+                return {
+                    name: field(f, 'name'),
+                    email: field(f, 'email'),
+                    mobile: field(f, 'mobile'),
+                    projectName: `${projectName} (Demo Request)`,
+                    body: field(f, 'message') || 'Demo requested via Quick Demo Modal',
+                };
+            },
+            'common.form.demoSuccess',
+            'ধন্যবাদ! আপনার ফ্রি ডেমো রিকোয়েস্টটি গৃহীত হয়েছে। আমাদের টিম ৩০ মিনিটের মধ্যে আপনার সাথে যোগাযোগ করবে।'
+        );
         
         quickDemoForm.addEventListener('form:success', () => {
             playSoftChime();
