@@ -86,39 +86,161 @@ window.IELTSData = window.IELTSData || {};
       ]
     },
 
-    /* --- PART 2 SETS (Public Monologues, Tours, Facilities: MCQ) --- */
+    /* --- PART 2 SETS (Public Monologues, Tours, Facilities: Map & MCQ) --- */
     {
-      id: 'l_p2_museum', partLabel: 'Part 2 • Museum Audio Guide', title: 'National Maritime Museum Orientation',
-      subtitle: 'Multiple Choice — Follow gallery floors, ticket perks & cafe timings.',
-      bn: 'পার্ট ২: মিউজিয়াম গাইডের নির্দেশনা শুনে সঠিক অপশন বেছে নিন।',
-      type: 'mcq',
+      id: 'l_p2_museum', partLabel: 'Part 2 • Museum Floor Plan', title: 'National Maritime Museum Orientation',
+      subtitle: 'Interactive Floor Plan — Listen to the curator & match pins A–F to the museum rooms!',
+      bn: 'পার্ট ২: মিউজিয়াম গাইডের নির্দেশনা শুনে ফ্লোর প্ল্যানের A–F পিনে সঠিক কক্ষগুলো চিহ্নিত করুন।',
+      type: 'map',
+      startLabel: 'Museum Main Foyer (Start)',
+      startPos: { x: 50, y: 88 },
+      mapSvg: `
+        <svg class="stage-svg" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="National Maritime Museum Floor Plan">
+          <defs>
+            <linearGradient id="musBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b172a"/>
+              <stop offset="100%" stop-color="#132642"/>
+            </linearGradient>
+            <pattern id="musGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="960" height="540" fill="url(#musBg)"/>
+          <rect width="960" height="540" fill="url(#musGrid)"/>
+          <!-- Outer Museum Walls -->
+          <rect x="65" y="42" width="830" height="456" rx="18" fill="#0f213a" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.6"/>
+          <!-- Central Grand Corridor & Rotunda -->
+          <rect x="425" y="90" width="110" height="360" fill="#173052" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
+          <circle cx="480" cy="270" r="68" fill="#1b3a63" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="480" y="266" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="700">GRAND</text>
+          <text x="480" y="283" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="700">ROTUNDA</text>
+          <!-- Top-Left Wing: Polar Hall (Icebreaker silhouette) -->
+          <rect x="92" y="66" width="290" height="165" rx="12" fill="#162d4d" stroke="#60a5fa" stroke-width="2"/>
+          <polygon points="155,175 215,125 275,145 315,175" fill="rgba(56,189,248,0.2)" stroke="#7dd3fc" stroke-width="1.5"/>
+          <text x="237" y="102" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">NORTH-WEST WING</text>
+          <!-- Top-Right Wing: Rare Cartography Room (Map table) -->
+          <rect x="578" y="66" width="290" height="165" rx="12" fill="#1c2742" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="655" y="122" width="136" height="72" rx="6" fill="rgba(245,158,11,0.14)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="723" y="102" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="700">NORTH-EAST ARCHIVE</text>
+          <!-- Middle-Left: Submarine Gallery (Hull shape) -->
+          <rect x="92" y="255" width="275" height="125" rx="12" fill="#122b45" stroke="#22d3ee" stroke-width="2"/>
+          <ellipse cx="230" cy="322" rx="76" ry="22" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="1.5"/>
+          <rect x="218" y="290" width="24" height="14" rx="3" fill="rgba(34,211,238,0.3)"/>
+          <text x="230" y="280" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="700">WEST LOWER GALLERY</text>
+          <!-- Middle-Right: Harbor View Cafe (Tables) -->
+          <rect x="593" y="255" width="275" height="125" rx="12" fill="#172f46" stroke="#34d399" stroke-width="2"/>
+          <circle cx="670" cy="325" r="14" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="1.5"/>
+          <circle cx="730" cy="325" r="14" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="1.5"/>
+          <circle cx="790" cy="325" r="14" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="730" y="280" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">EAST TERRACE</text>
+          <!-- Bottom-Left: Information Kiosk -->
+          <rect x="120" y="402" width="230" height="72" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="235" y="426" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">SOUTH-WEST DESK</text>
+          <!-- Bottom-Right: Maritime Gift Shop -->
+          <rect x="610" y="402" width="230" height="72" rx="10" fill="#23253c" stroke="#f472b6" stroke-width="2"/>
+          <text x="725" y="426" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="700">SOUTH-EAST SHOP</text>
+          <!-- Main Entrance Doors -->
+          <rect x="410" y="490" width="140" height="14" rx="4" fill="#f59e0b"/>
+        </svg>
+      `,
       audioLines: [
-        { speaker: 'Guide', voiceHint: 'female', text: 'Welcome to the National Maritime Museum! Before you explore, please note that the Submarine Gallery on the lower floor is closed until 2 PM for restoration.' },
-        { speaker: 'Guide', voiceHint: 'female', text: 'Our brand-new Polar Exploration Hall on Level 2 features an interactive icebreaker simulator—admission is included free with your standard wristband.' },
-        { speaker: 'Guide', voiceHint: 'female', text: 'Photography without flash is welcome everywhere except the Rare Cartography Room, where bright light damages centuries-old parchment maps.' },
-        { speaker: 'Guide', voiceHint: 'female', text: 'Finally, families with young children can pick up free treasure-hunt booklets at the Information Kiosk beside the main staircase.' }
+        { speaker: 'Curator', voiceHint: 'female', text: 'Welcome to the National Maritime Museum! We are standing in the Museum Main Foyer at the south entrance, facing north toward the Grand Rotunda.' },
+        { speaker: 'Curator', voiceHint: 'female', text: 'Right beside the entrance on your left—in the south-west corner—is the Information Kiosk, where families can collect free treasure-hunt booklets.' },
+        { speaker: 'Curator', voiceHint: 'female', text: 'Moving up along the west side to the middle gallery, you will see the hull display of the Submarine Gallery, which reopens after restoration at 2 PM.' },
+        { speaker: 'Curator', voiceHint: 'female', text: 'Continue to the north-west wing to experience our brand-new Polar Exploration Hall, complete with an interactive icebreaker simulator.' },
+        { speaker: 'Curator', voiceHint: 'female', text: 'Cross the northern passage to the north-east archive, which houses the Rare Cartography Room—please remember no flash or camera photography is allowed there.' },
+        { speaker: 'Curator', voiceHint: 'female', text: 'Heading south down the east terrace overlooking the docks, stop for refreshments at the Harbor View Cafe.' },
+        { speaker: 'Curator', voiceHint: 'female', text: 'Finally, in the south-east corner before you exit, browse nautical books and souvenirs at the Maritime Gift Shop.' }
       ],
-      questions: [
-        { id: 'lm1', prompt: '1. Why is the Submarine Gallery closed until 2 PM?', options: ['A private school tour is inside', 'It is undergoing restoration work', 'There is a power outage'], correct: 1, explain: 'Closed until 2 PM for restoration.' },
-        { id: 'lm2', prompt: '2. How much extra does the Polar icebreaker simulator cost?', options: ['Nothing — included with wristband', '£5 per person', '£10 for adults'], correct: 0, explain: 'Admission is included free with the standard wristband.' },
-        { id: 'lm3', prompt: '3. Where is ALL photography strictly prohibited?', options: ['Polar Exploration Hall', 'Main Staircase', 'Rare Cartography Room'], correct: 2, explain: 'Prohibited in Rare Cartography Room to protect ancient maps.' },
-        { id: 'lm4', prompt: '4. Where can families collect free treasure-hunt booklets?', options: ['Museum Cafe', 'Information Kiosk', 'Gift Shop'], correct: 1, explain: 'Available at the Information Kiosk.' }
+      mapPins: [
+        { code: 'A', x: 25, y: 27, correctLandmark: 'Polar Exploration Hall', hint: 'North-West wing with icebreaker simulator' },
+        { code: 'B', x: 75, y: 27, correctLandmark: 'Rare Cartography Room', hint: 'North-East archive (no photography)' },
+        { code: 'C', x: 24, y: 59, correctLandmark: 'Submarine Gallery', hint: 'West lower gallery with submarine hull' },
+        { code: 'D', x: 76, y: 59, correctLandmark: 'Harbor View Cafe', hint: 'East terrace cafe with round tables' },
+        { code: 'E', x: 24, y: 81, correctLandmark: 'Information Kiosk', hint: 'South-West desk beside main foyer' },
+        { code: 'F', x: 75, y: 81, correctLandmark: 'Maritime Gift Shop', hint: 'South-East shop near the exit' }
+      ],
+      landmarks: [
+        'Polar Exploration Hall',
+        'Rare Cartography Room',
+        'Submarine Gallery',
+        'Harbor View Cafe',
+        'Information Kiosk',
+        'Maritime Gift Shop'
       ]
     },
     {
-      id: 'l_p2_fest', partLabel: 'Part 2 • Local Event', title: 'Greenway Autumn Eco-Festival Briefing',
-      subtitle: 'Multiple Choice — Volunteer rules, shuttle bus & waste policy.',
-      bn: 'পার্ট ২: ফেস্টিভ্যাল ভলান্টিয়ার ব্রিফিং। নিয়মকানুন মনোযোগ দিয়ে শুনুন।',
-      type: 'mcq',
+      id: 'l_p2_fest', partLabel: 'Part 2 • Festival Site Map', title: 'Greenway Autumn Eco-Festival Briefing',
+      subtitle: 'Interactive Site Map — Follow the organizer’s briefing & place pins A–F on the meadow!',
+      bn: 'পার্ট ২: ফেস্টিভ্যাল অর্গানাইজারের কথা শুনে গ্রিনওয়ে সাইট ম্যাপের A–F পিনগুলো মিলিয়ে নিন।',
+      type: 'map',
+      startLabel: 'Shuttle Drop-Off Gate (Start)',
+      startPos: { x: 50, y: 88 },
+      mapSvg: `
+        <svg class="stage-svg" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Greenway Autumn Eco-Festival Site Map">
+          <defs>
+            <linearGradient id="festBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0a1f1c"/>
+              <stop offset="100%" stop-color="#102a23"/>
+            </linearGradient>
+          </defs>
+          <rect width="960" height="540" fill="url(#festBg)"/>
+          <!-- Meadow Paths -->
+          <path d="M 480 480 L 480 120 M 180 280 L 780 280" stroke="#334155" stroke-width="28" stroke-linecap="round"/>
+          <path d="M 480 480 L 480 120 M 180 280 L 780 280" stroke="#64748b" stroke-width="2" stroke-dasharray="10 8"/>
+          <!-- Central Lawn Circle -->
+          <circle cx="480" cy="280" r="56" fill="#143d32" stroke="#10b981" stroke-width="2.5"/>
+          <text x="480" y="284" text-anchor="middle" fill="#a7f3d0" font-size="12" font-weight="700">CENTRAL LAWN</text>
+          <!-- North-Center/West: Solar Concert Stage -->
+          <rect x="115" y="62" width="250" height="135" rx="16" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+          <path d="M 175 155 Q 240 105 305 155 Z" fill="rgba(245,158,11,0.28)" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="240" y="92" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">NORTH-WEST STAGE</text>
+          <!-- North-East: Woodland Craft Trail -->
+          <rect x="595" y="62" width="250" height="135" rx="16" fill="#132e26" stroke="#34d399" stroke-width="2.5"/>
+          <circle cx="660" cy="145" r="20" fill="rgba(52,211,153,0.22)"/>
+          <circle cx="720" cy="130" r="24" fill="rgba(52,211,153,0.22)"/>
+          <circle cx="780" cy="148" r="18" fill="rgba(52,211,153,0.22)"/>
+          <text x="720" y="92" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">NORTH-EAST WOODS</text>
+          <!-- Mid-West: Compostable Food Court -->
+          <rect x="95" y="230" width="235" height="105" rx="14" fill="#1e2538" stroke="#fb7185" stroke-width="2"/>
+          <text x="212" y="262" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="700">WEST FOOD STALLS</text>
+          <!-- Mid-East: Recycling & Zero-Waste Hub -->
+          <rect x="630" y="230" width="235" height="105" rx="14" fill="#132b3a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="747" y="262" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">EAST ECO HUB</text>
+          <!-- South-West: Accessible Parking Zone -->
+          <rect x="115" y="380" width="250" height="100" rx="14" fill="#1e293b" stroke="#818cf8" stroke-width="2"/>
+          <text x="240" y="408" text-anchor="middle" fill="#c7d2fe" font-size="12" font-weight="700">SOUTH-WEST LOT</text>
+          <!-- South-East: Cup Deposit & Info Tent -->
+          <rect x="595" y="380" width="250" height="100" rx="14" fill="#1f2937" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="720" y="408" text-anchor="middle" fill="#99f6e4" font-size="12" font-weight="700">SOUTH-EAST TENT</text>
+          <!-- Shuttle Drop-Off -->
+          <rect x="405" y="484" width="150" height="16" rx="5" fill="#f59e0b"/>
+        </svg>
+      `,
       audioLines: [
-        { speaker: 'Organizer', voiceHint: 'male', text: 'Thank you for volunteering at this weekend’s Greenway Eco-Festival! Parking near the meadow is reserved exclusively for disabled badge holders, so please use the electric shuttle running every 10 minutes from Central Station.' },
-        { speaker: 'Organizer', voiceHint: 'male', text: 'We are proud to be a zero single-use plastic event. Food stalls only serve in compostable bowls, and reusable festival cups require a refundable 2-pound deposit.' },
-        { speaker: 'Organizer', voiceHint: 'male', text: 'Saturday’s headline solar-powered concert was originally scheduled for 6 PM, but due to forecasted evening showers, we have moved it forward to 4:30 PM.' }
+        { speaker: 'Organizer', voiceHint: 'male', text: 'Welcome volunteers to Greenway Meadow! Everyone arrives at the Shuttle Drop-Off Gate at the bottom center of the site map.' },
+        { speaker: 'Organizer', voiceHint: 'male', text: 'Immediately to your left in the south-west lot is the Accessible Parking Zone, reserved exclusively for disabled badge holders.' },
+        { speaker: 'Organizer', voiceHint: 'male', text: 'On the opposite side, in the south-east tent right near the gate, is the Cup Deposit & Info Tent where visitors pay a refundable 2-pound deposit for reusable cups.' },
+        { speaker: 'Organizer', voiceHint: 'male', text: 'Walking up the western path, you will smell the Compostable Food Court—all stalls here serve strictly in zero-plastic bowls.' },
+        { speaker: 'Organizer', voiceHint: 'male', text: 'Further north in the north-west corner sits our Solar Concert Stage, where Saturday’s headline show now starts at 4:30 PM.' },
+        { speaker: 'Organizer', voiceHint: 'male', text: 'Across on the east side beside the central lawn is the Recycling & Zero-Waste Hub for sorting compost and glass.' },
+        { speaker: 'Organizer', voiceHint: 'male', text: 'Finally, in the shady north-east woods, families can enjoy nature workshops along the Woodland Craft Trail.' }
       ],
-      questions: [
-        { id: 'lf1', prompt: '1. Who is allowed to park beside the festival meadow?', options: ['All volunteers', 'Disabled badge holders only', 'Food stall visitors'], correct: 1, explain: 'Reserved exclusively for disabled badge holders.' },
-        { id: 'lf2', prompt: '2. How frequently does the electric shuttle depart Central Station?', options: ['Every 10 minutes', 'Every 20 minutes', 'Every 30 minutes'], correct: 0, explain: 'Runs every 10 minutes.' },
-        { id: 'lf3', prompt: '3. Why was Saturday’s headline concert moved to 4:30 PM?', options: ['The band arrived early', 'Evening rain is forecasted', 'Local noise curfew rules'], correct: 1, explain: 'Moved forward due to forecasted evening showers.' }
+      mapPins: [
+        { code: 'A', x: 25, y: 24, correctLandmark: 'Solar Concert Stage', hint: 'North-West acoustic shell stage' },
+        { code: 'B', x: 75, y: 24, correctLandmark: 'Woodland Craft Trail', hint: 'North-East shaded trees area' },
+        { code: 'C', x: 22, y: 52, correctLandmark: 'Compostable Food Court', hint: 'West food stalls' },
+        { code: 'D', x: 78, y: 52, correctLandmark: 'Recycling & Zero-Waste Hub', hint: 'East eco sorting hub' },
+        { code: 'E', x: 25, y: 80, correctLandmark: 'Accessible Parking Zone', hint: 'South-West reserved parking lot' },
+        { code: 'F', x: 75, y: 80, correctLandmark: 'Cup Deposit & Info Tent', hint: 'South-East tent near shuttle gate' }
+      ],
+      landmarks: [
+        'Solar Concert Stage',
+        'Woodland Craft Trail',
+        'Compostable Food Court',
+        'Recycling & Zero-Waste Hub',
+        'Accessible Parking Zone',
+        'Cup Deposit & Info Tent'
       ]
     },
     {

@@ -294,9 +294,12 @@ window.IELTSApp.views = window.IELTSApp.views || {};
           }).join('')}
         </div>
 
-        <!-- Interactive Illustrated Campus Map -->
+        <!-- Interactive Illustrated Map / Floor Plan -->
         <div class="interactive-stage" style="border-radius:20px;">
-          <img class="stage-img" src="${part.mapImage}" alt="Interactive Campus Park Map for IELTS Listening Labelling" />
+          ${part.mapSvg
+            ? part.mapSvg
+            : `<img class="stage-img" src="${part.mapImage}" alt="Interactive Map for ${part.title}" />`
+          }
 
           <!-- Compass Rose Overlay -->
           <div style="position:absolute;top:14px;left:14px;width:54px;height:54px;border-radius:50%;background:rgba(6,11,25,0.82);border:1.5px solid rgba(56,189,248,0.6);display:grid;place-items:center;color:#fff;font-weight:800;font-size:0.75rem;backdrop-filter:blur(6px);">
@@ -304,8 +307,8 @@ window.IELTSApp.views = window.IELTSApp.views || {};
           </div>
 
           <!-- Start Reference Badge -->
-          <div style="position:absolute;left:50%;top:88%;transform:translate(-50%,-50%);padding:4px 12px;border-radius:99px;background:rgba(245,158,11,0.94);color:#0f172a;font-weight:800;font-size:0.72rem;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-            <i class="fa-solid fa-location-dot"></i> Main Entrance Gate (Start)
+          <div style="position:absolute;left:${(part.startPos && part.startPos.x) || 50}%;top:${(part.startPos && part.startPos.y) || 88}%;transform:translate(-50%,-50%);padding:4px 12px;border-radius:99px;background:rgba(245,158,11,0.94);color:#0f172a;font-weight:800;font-size:0.72rem;box-shadow:0 4px 12px rgba(0,0,0,0.4);white-space:nowrap;">
+            <i class="fa-solid fa-location-dot"></i> ${part.startLabel || 'Main Entrance Gate (Start)'}
           </div>
 
           <!-- Clickable Pins A-F -->

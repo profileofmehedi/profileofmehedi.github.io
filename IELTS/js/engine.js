@@ -551,7 +551,9 @@ window.IELTSApp = window.IELTSApp || {};
   }
 
   App.getEnglishVoices = function () {
-    const all = loadVoices();
+    const raw = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+    const all = raw.length ? raw : (App.speechState.voices || []);
+    if (all.length) App.speechState.voices = all;
     const en = all.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
     return en.sort((a, b) => {
       if (a.default !== b.default) return a.default ? -1 : 1;
